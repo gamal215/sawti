@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صوتي — اكتب كلامك واسمعه</title>
+<meta name="theme-color" content="#0d6e63">
+<meta name="description" content="حوّل أي نص عربي لصوت تسمعه وتنزّله، من غير نت ومن غير حساب.">
+<style>
+:root{--teal:#0d6e63;--teal2:#0a5a51;--ink:#17181a;--mut:#6b6f74;--line:#e6e4df;--bg:#f7f6f2;--card:#fff;--amber:#8a5a00;--amberbg:#fff6e0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Kufi Arabic",system-ui,sans-serif;font-size:16px;line-height:1.65;padding-bottom:96px}
+header{padding:18px 16px 10px;background:linear-gradient(180deg,#fff, #fbfaf7)}
+.logo{font-size:30px;font-weight:800;letter-spacing:-.5px;color:var(--teal);line-height:1.1}
+.tag{margin:6px 0 0;color:var(--mut);font-size:14px}
+main{padding:8px 12px 0;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+h2{font-size:15px;margin:0 0 10px;color:var(--mut);font-weight:600}
+label{display:block;font-size:13px;color:var(--mut);margin:2px 0 6px}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;line-height:1.8;background:#fcfcfa;color:var(--ink);resize:vertical;min-height:120px}
+textarea:focus,select:focus,input:focus{outline:2px solid #bfe0da;outline-offset:1px}
+select{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fcfcfa}
+.tabs{display:flex;gap:8px;margin:12px 0 2px}
+.tab{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-weight:600;color:var(--mut)}
+.tab.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini{padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:14px;color:var(--mut)}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vcard{text-align:right;border:1px solid var(--line);background:#fcfcfa;border-radius:12px;padding:10px;font:inherit;color:var(--ink);display:block}
+.vcard b{display:block;font-size:15px}
+.vcard span{display:block;font-size:12px;color:var(--mut);line-height:1.4;margin-top:2px}
+.vcard.on{border-color:var(--teal);background:#eaf5f3;box-shadow:inset 0 0 0 1px var(--teal)}
+.slider{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:8px;margin:8px 0}
+.slider label{margin:0}
+.slider output{font-size:13px;color:var(--teal);text-align:left;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--teal);height:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:12px;border:1px solid var(--teal);background:var(--teal);color:#fff;font:inherit;font-weight:600;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--teal)}
+.status{font-size:14px;color:var(--teal);padding:6px 4px;display:none}
+.barwrap{height:6px;background:#e9e7e1;border-radius:99px;overflow:hidden;display:none;margin:2px 4px 8px}
+#bar{height:100%;width:0;background:var(--teal);transition:width .2s}
+.res audio{width:100%;margin-bottom:4px}
+.len{font-size:12px;color:var(--mut);margin-top:8px}
+.note{font-size:13px;color:var(--amber);background:var(--amberbg);border-radius:10px;padding:9px 11px;margin:0 0 10px}
+.clip{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fcfcfa}
+.cTop{display:flex;justify-content:space-between;align-items:baseline}
+.cTop b{font-size:14px}
+.cTop i{font-style:normal;font-size:12px;color:var(--mut)}
+.cTxt{font-size:13px;color:var(--mut);margin:2px 0 8px;line-height:1.5}
+.cActs{display:flex;gap:6px}
+.cActs button{flex:1;padding:8px;border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:13px;color:var(--teal)}
+.dock{position:fixed;inset-inline:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.go{width:100%;max-width:640px;margin:0 auto;display:block;padding:16px;border:0;border-radius:14px;background:var(--teal);color:#fff;font:inherit;font-size:18px;font-weight:700}
+.go:disabled{background:#9dbfba}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">صوتي</div>
+  <p class="tag">اكتب أي كلام عربي، اسمعه بصوت تختاره، ونزّله ملف — من غير نت ومن غير حساب.</p>
+</header>
+<main>
+  <div class="tabs">
+    <button id="tabOwn" class="tab on" type="button">صوتي</button>
+    <button id="tabSys" class="tab" type="button">صوت الموبايل</button>
+  </div>
+
+  <section id="paneOwn">
+    <div class="card">
+      <label for="txt">النص</label>
+      <textarea id="txt" rows="5" placeholder="اكتب هنا…">أهلاً يا جمال. النهاردة هنتكلم عن حاجة بسيطة: الصوت اللي بيطلع من تليفونك، من غير نت ومن غير فلوس.</textarea>
+      <div class="row"><button id="sample" class="mini" type="button">مثال</button><button id="clear" class="mini" type="button">امسح</button></div>
+    </div>
+
+    <div class="card">
+      <h2>الشخصية الصوتية</h2>
+      <div id="voices" class="vgrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>الضبط</h2>
+      <div class="slider"><label for="sPitch">النبرة</label><input id="sPitch" type="range" min="-6" max="6" step="1" value="0"><output id="vPitch">٠</output></div>
+      <div class="slider"><label for="sRate">السرعة</label><input id="sRate" type="range" min="0.75" max="1.35" step="0.05" value="1"><output id="vRate">١٫٠٠</output></div>
+      <div class="slider"><label for="sBreath">التنفّس</label><input id="sBreath" type="range" min="0" max="1" step="0.05" value="0"><output id="vBreath">٠٪</output></div>
+    </div>
+
+    <div id="st" class="status"></div>
+    <div id="barWrap" class="barwrap"><div id="bar"></div></div>
+
+    <div id="result" class="card res" style="display:none">
+      <audio id="player" controls preload="auto"></audio>
+      <div class="row">
+        <a id="dl" class="btn ghost" href="#" download>⤓ نزّل الملف</a>
+        <button id="save" class="btn ghost" type="button">احفظ في المكتبة</button>
+      </div>
+      <div id="len" class="len"></div>
+    </div>
+
+    <div id="libWrap" class="card" style="display:none">
+      <h2>المكتبة</h2>
+      <div id="lib"></div>
+      <div id="libSize" class="len"></div>
+    </div>
+  </section>
+
+  <section id="paneSys" style="display:none">
+    <div class="card">
+      <p class="note">ده صوت الموبايل نفسه: سماع بس، ومش بيتحفظ كملف. لو عايز تنزّل الملف، ارجع لـ«صوتي».</p>
+      <label for="sysVoice">الصوت</label>
+      <select id="sysVoice"></select>
+      <div class="slider" style="margin-top:10px"><label for="sysRate">السرعة</label><input id="sysRate" type="range" min="0.6" max="1.4" step="0.05" value="1"><output></output></div>
+      <div class="row">
+        <button id="sysPlay" class="btn" type="button">▶ اسمع</button>
+        <button id="sysStop" class="btn ghost" type="button">■ وقف</button>
+      </div>
+      <p id="sysNote" class="len"></p>
+    </div>
+  </section>
+</main>
+
+<div class="dock"><button id="go" class="go" type="button">ولّد الصوت</button></div>
+<footer>© جمال أيمن ٢٠٢٦</footer>
+
+<!-- PT: vocal tract waveguide, MIT, Copyright 2017 Neil Thapen (Pink Trombone). Licence text kept in the comment below. -->
+<script>/* Voice engine based on Pink Trombone, a vocal tract model by Neil Thapen.
+ * Pink Trombone is MIT licensed, "Copyright 2017 Neil Thapen". The licence text:
+ *   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+ *   associated documentation files (the "Software"), to deal in the Software without restriction,
+ *   including without limitation the rights to use, copy, modify, merge, publish, distribute,
+ *   sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+ *   furnished to do so, subject to the following conditions: The above copyright notice and this
+ *   permission notice shall be included in all copies or substantial portions of the Software.
+ *   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. (full text:
+ *   http://dood.al/pinktrombone/ and https://github.com/evykassirer/pink-trombone/blob/master/LICENSE)
+ * This file is a re-write of its glottis and tract waveguide for offline rendering, not live audio. */
+var PT = (function () {
+    'use strict';
+    function rng(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+    function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+    function toward(cur, tgt, up, down) { return cur < tgt ? Math.min(cur + up, tgt) : Math.max(cur - down, tgt); }
+    /* smooth value noise in [-1,1] (own code, replaces the simplex noise of the original) */
+    function vnoise(seed) {
+        var r = rng(seed), tab = new Float32Array(256);
+        for (var i = 0; i < 256; i++) tab[i] = r() * 2 - 1;
+        return function (x) {
+            var i = Math.floor(x), f = x - i, a = tab[i & 255], b = tab[(i + 1) & 255];
+            f = f * f * (3 - 2 * f); return a + (b - a) * f;
+        };
+    }
+    function bandpass(sr, f, Q) {
+        var w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * Q), a0 = 1 + al;
+        var b0 = al / a0, b2 = -al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0, x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        return function (x) { var y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; };
+    }
+
+    /* ---- vocal tract: shape of the tube in 44 steps (index 0 throat ... 43 lips) ---- */
+    var REST_TONGUE = { i: 12.9, d: 2.43 };
+    function shape44(T, ph) {
+        /* tongue body: the formula of the original (cosine bump), then lips and a constriction */
+        var bladeStart = 10, tipStart = 32, lipStart = 39, i;
+        for (i = 0; i < 44; i++) T[i] = i < 7 ? 0.6 : (i < 12 ? 1.1 : 1.5);
+        for (i = bladeStart; i < lipStart; i++) {
+            var t = 1.1 * Math.PI * (ph.ti - i) / (tipStart - bladeStart);
+            var fixedTD = 2 + (ph.td - 2) / 1.5;
+            var curve = (1.5 - fixedTD + 1.7) * Math.cos(t);
+            if (i == bladeStart - 2 || i == lipStart - 1) curve *= 0.8;
+            if (i == bladeStart || i == lipStart - 2) curve *= 0.94;
+            T[i] = 1.5 - curve;
+        }
+        /* lip rounding narrows the last steps */
+        if (ph.lip != null) for (i = 40; i < 44; i++) T[i] = Math.min(T[i], ph.lip + (i - 40) * 0.0);
+        var cs = ph.cons;
+        if (cs) for (var k = 0; k < cs.length; k++) {
+            var c = cs[k], index = c.at, diameter = Math.max(0, c.d - 0.3), width;
+            if (index < 25) width = 10; else if (index >= tipStart) width = 5; else width = 10 - 5 * (index - 25) / (tipStart - 25);
+            if (c.w) width = c.w;
+            var intIndex = Math.round(index);
+            for (i = -Math.ceil(width) - 1; i < width + 1; i++) {
+                var p = intIndex + i; if (p < 0 || p >= 44) continue;
+                var relpos = Math.abs(p - index) - 0.5, shrink;
+                if (relpos <= 0) shrink = 0; else if (relpos > width) shrink = 1; else shrink = 0.5 * (1 - Math.cos(Math.PI * relpos / width));
+                if (diameter < T[p]) T[p] = diameter + (T[p] - diameter) * shrink;
+            }
+        }
+    }
+
+    /* ---- the renderer ---- */
+    /* frames: array of control frames, one per block, each: { f (Hz), ten, amp (0..1 target of voicing), ph (phoneme shape), vel (0/1),
+       fric (0..1 turbulence), vib (depth, fraction), asp (aspiration add) } */
+    function render(frames, opt) {
+        var sr = opt.sr, N = opt.n || 22, BL = opt.block || 256, S = opt.seed || 5;
+        var blockTime = BL / sr;
+        var bladeStart = Math.floor(10 * N / 44), tipStart = Math.floor(32 * N / 44), lipStart = Math.floor(39 * N / 44);
+        var noseLength = Math.floor(28 * N / 44), noseStart = N - noseLength + 1;
+        var diameter = new Float64Array(N), target = new Float64Array(N), A = new Float64Array(N);
+        var R = new Float64Array(N), L = new Float64Array(N), refl = new Float64Array(N + 1), newRefl = new Float64Array(N + 1);
+        var jR = new Float64Array(N + 1), jL = new Float64Array(N + 1);
+        var nR = new Float64Array(noseLength), nL = new Float64Array(noseLength), njR = new Float64Array(noseLength + 1), njL = new Float64Array(noseLength + 1);
+        var nRefl = new Float64Array(noseLength + 1), nDia = new Float64Array(noseLength), nA = new Float64Array(noseLength);
+        var rl = 0, rr = 0, rn = 0, nrl = 0, nrr = 0, nrn = 0;
+        var glotRefl = opt.glot || 0.82, lipRefl = opt.lip || -0.9, wall = opt.wall || 0.9993, lastObs = -1, velumTarget = 0.01, transients = [], lipOut = 0, noseOut = 0;
+        var T44 = new Float64Array(44), i;
+        for (i = 0; i < N; i++) diameter[i] = target[i] = i < 7 * N / 44 - 0.5 ? 0.6 : (i < 12 * N / 44 ? 1.1 : 1.5);
+        for (i = 0; i < noseLength; i++) {
+            var d = 2 * (i / noseLength), dd = d < 1 ? 0.4 + 1.6 * d : 0.5 + 1.5 * (2 - d);
+            nDia[i] = Math.min(dd, 1.9);
+        }
+        nDia[0] = velumTarget;
+        function calcRefl() {
+            for (var i = 0; i < N; i++) A[i] = diameter[i] * diameter[i];
+            for (i = 1; i < N; i++) { refl[i] = newRefl[i]; newRefl[i] = A[i] == 0 ? 0.999 : (A[i - 1] - A[i]) / (A[i - 1] + A[i]); }
+            rl = nrl; rr = nrr; rn = nrn;
+            var sum = A[noseStart] + A[noseStart + 1] + nA[0];
+            nrl = (2 * A[noseStart] - sum) / sum; nrr = (2 * A[noseStart + 1] - sum) / sum; nrn = (2 * nA[0] - sum) / sum;
+        }
+        for (i = 0; i < noseLength; i++) nA[i] = nDia[i] * nDia[i];
+        for (i = 1; i < noseLength; i++) nRefl[i] = (nA[i - 1] - nA[i]) / (nA[i - 1] + nA[i]);
+        calcRefl(); calcRefl();
+
+        /* glottis (Liljencrants-Fant waveform, as in the original) */
+        var jr = rng(S * 17 + 3);
+        function gauss() { return (jr() + jr() + jr() - 1.5) * 2; }
+        var G = { jit: 0.005, shimv: 0.01, shim: 1, t: 0, tot: 0, f: 140, oldF: 140, newF: 140, oldTen: 0.6, newTen: 0.6, ten: 0.6, inten: 0, loud: 1, wl: 1 / 140 };
+        function setupWave(lambda) {
+            G.f = G.oldF * (1 - lambda) + G.newF * lambda;
+            var tenseness = G.oldTen * (1 - lambda) + G.newTen * lambda;
+            G.f *= 1 + G.jit * gauss(); G.shim = 1 + G.shimv * gauss();
+            var Rd = 3 * (1 - tenseness); G.wl = 1 / G.f;
+            if (Rd < 0.5) Rd = 0.5; if (Rd > 2.7) Rd = 2.7;
+            var Ra = -0.01 + 0.048 * Rd, Rk = 0.224 + 0.118 * Rd;
+            var Rg = (Rk / 4) * (0.5 + 1.2 * Rk) / (0.11 * Rd - Ra * (0.5 + 1.2 * Rk));
+            var Ta = Ra, Tp = 1 / (2 * Rg), Te = Tp + Tp * Rk, eps = 1 / Ta, shift = Math.exp(-eps * (1 - Te)), Delta = 1 - shift;
+            var rhs = ((1 / eps) * (shift - 1) + (1 - Te) * shift) / Delta;
+            var lower = -(Te - Tp) / 2 + rhs, upper = -lower, omega = Math.PI / Tp, s = Math.sin(omega * Te);
+            var y = -Math.PI * s * upper / (Tp * 2), z = Math.log(y), alpha = z / (Tp / 2 - Te);
+            G.alpha = alpha; G.E0 = -1 / (s * Math.exp(alpha * Te)); G.eps = eps; G.shift = shift; G.Delta = Delta; G.Te = Te; G.omega = omega;
+        }
+        setupWave(0);
+        function lf(t) {
+            var o = t > G.Te ? (-Math.exp(-G.eps * (t - G.Te)) + G.shift) / G.Delta : G.E0 * Math.exp(G.alpha * t) * Math.sin(G.omega * t);
+            return o * G.inten * G.loud * G.shim;
+        }
+        function noiseMod(ten, inten) {
+            var voiced = 0.1 + 0.2 * Math.max(0, Math.sin(Math.PI * 2 * G.t / G.wl));
+            return ten * inten * voiced + (1 - ten * inten) * 0.3;
+        }
+
+        var nB = vnoise(S + 5), nC = vnoise(S + 6), nz = rng(S * 31 + 7), nA1 = vnoise(S + 1), nA2 = vnoise(S + 2), nA3 = vnoise(S + 3), nA4 = vnoise(S + 4);
+        var asp = bandpass(sr, 500, 0.5), fri = bandpass(sr, 1000, 0.5);
+        var out = new Float32Array(frames.length * BL), gPrev = 1;
+        var smoothF = 140, vibPhase = 0, curVel = 0.01, fricNow = 0, tNow = 0;
+        var uiTen = 0.6, intenTarget = 0, aspAdd = 0;
+        var sqrtTenBase = 0;
+
+        function addTrans(pos) { transients.push({ p: pos, age: 0 }); }
+        function turb(noise, index, dia) {
+            var i = Math.floor(index), delta = index - i;
+            noise *= noiseMod(uiTen, G.inten);
+            var thin = clamp(8 * (0.7 - dia), 0, 1), open = clamp(30 * (dia - 0.3), 0, 1);
+            var n0 = noise * (1 - delta) * thin * open, n1 = noise * delta * thin * open;
+            R[i + 1] += n0 / 2; L[i + 1] += n0 / 2; R[i + 2] += n1 / 2; L[i + 2] += n1 / 2;
+        }
+
+        for (var b = 0; b < frames.length; b++) {
+            var fr = frames[b];
+            if (opt.onProgress && (b & 15) === 0) opt.onProgress(b / frames.length);
+            /* --- block control --- */
+            shape44(T44, fr.ph);
+            for (i = 0; i < N; i++) {
+                var pos = (i + 0.5) * 44 / N - 0.5, i0 = Math.floor(pos), f1 = pos - i0;
+                var a0 = T44[clamp(i0, 0, 43)], a1 = T44[clamp(i0 + 1, 0, 43)];
+                target[i] = N == 44 ? T44[i] : a0 + (a1 - a0) * f1;
+            }
+            velumTarget = fr.vel ? 0.4 : 0.01;
+            uiTen = fr.ten;
+            if (fr.jit != null) G.jit = fr.jit;
+            if (fr.shim != null) G.shimv = fr.shim;
+            intenTarget = fr.amp;
+            fricNow = fr.fric || 0;
+            var fricIdx = fr.fidx != null ? fr.fidx * N / 44 : 0, fricDia = fr.fdia != null ? fr.fdia : 0.5;
+            /* --- audio samples of this block --- */
+            for (var j = 0; j < BL; j++) {
+                var lambda1 = j / BL, lambda2 = (j + 0.5) / BL;
+                /* glottis step */
+                G.t += 1 / sr; G.tot += 1 / sr;
+                if (G.t > G.wl) { G.t -= G.wl; setupWave(lambda1); }
+                var g = lf(G.t / G.wl);
+                var white1 = nz(), white2 = nz();
+                var aspir = G.inten * (1 - Math.sqrt(uiTen)) * noiseMod(uiTen, G.inten) * asp(white1) * (fr.breath == null ? 1 : fr.breath);
+                aspir *= 0.2 + 0.02 * nA1(G.tot * 1.99);
+                g += aspir + (fr.asp || 0) * G.inten * asp(white1);
+                var turbN = fri(white2);
+                /* tract runs twice per sample */
+                for (var h = 0; h < 2; h++) {
+                    var lam = h == 0 ? lambda1 : lambda2;
+                    for (var q = transients.length - 1; q >= 0; q--) {
+                        var tr = transients[q];
+                        var ampl = 0.3 * Math.pow(2, -200 * tr.age);
+                        R[tr.p] += ampl / 2; L[tr.p] += ampl / 2; tr.age += 1 / (sr * 2);
+                        if (tr.age > 0.2) transients.splice(q, 1);
+                    }
+                    if (fricNow > 0) turb(0.66 * turbN * fricNow, fricIdx, fricDia);
+                    jR[0] = L[0] * glotRefl + g;
+                    jL[N] = R[N - 1] * lipRefl;
+                    for (i = 1; i < N; i++) {
+                        var r = refl[i] * (1 - lam) + newRefl[i] * lam, w = r * (R[i - 1] + L[i]);
+                        jR[i] = R[i - 1] - w; jL[i] = L[i] + w;
+                    }
+                    i = noseStart;
+                    var rr0 = nrl * (1 - lam) + rl * lam;
+                    jL[i] = rr0 * R[i - 1] + (1 + rr0) * (nL[0] + L[i]);
+                    rr0 = nrr * (1 - lam) + rr * lam;
+                    jR[i] = rr0 * L[i] + (1 + rr0) * (R[i - 1] + nL[0]);
+                    rr0 = nrn * (1 - lam) + rn * lam;
+                    njR[0] = rr0 * nL[0] + (1 + rr0) * (L[i] + R[i - 1]);
+                    for (i = 0; i < N; i++) { R[i] = jR[i] * wall; L[i] = jL[i + 1] * wall; }
+                    lipOut = R[N - 1];
+                    njL[noseLength] = nR[noseLength - 1] * lipRefl;
+                    for (i = 1; i < noseLength; i++) {
+                        var w2 = nRefl[i] * (nR[i - 1] + nL[i]);
+                        njR[i] = nR[i - 1] - w2; njL[i] = nL[i] + w2;
+                    }
+                    for (i = 0; i < noseLength; i++) { nR[i] = njR[i]; nL[i] = njL[i + 1]; }
+                    noseOut = nR[noseLength - 1];
+                    out[b * BL + j] += (lipOut + noseOut) * 0.125 * (gPrev + ((fr.gain == null ? 1 : fr.gain) - gPrev) * lambda1);
+                }
+            }
+            gPrev = fr.gain == null ? 1 : fr.gain;
+            /* --- finish block: glottis --- */
+            smoothF = Math.exp(Math.log(smoothF) + clamp(Math.log(fr.f / smoothF), -blockTime / 0.045 * 0.35, blockTime / 0.045 * 0.35));
+            if (fr.snap) smoothF = fr.f;
+            vibPhase += 2 * Math.PI * (fr.vrate || 5.3) * (1 + 0.1 * nB(G.tot * 0.6)) * blockTime;
+            var vib = (fr.vib || 0) * (1 + 0.3 * nC(G.tot * 0.8)) * Math.sin(vibPhase) + 0.004 * nA2(G.tot * 4.07) + 0.006 * nA3(G.tot * 2.15);
+            G.oldF = G.newF; G.newF = smoothF * (1 + vib);
+            G.oldTen = G.newTen; G.newTen = uiTen + 0.06 * nA4(G.tot * 0.46);
+            G.inten = clamp(G.inten + (intenTarget > G.inten ? Math.min(0.13, intenTarget - G.inten) : -Math.min(0.06, G.inten - intenTarget)), 0, 1);
+            G.loud = Math.pow(Math.max(0.01, uiTen), 0.25);
+            /* --- finish block: tract --- */
+            var amount = blockTime * 15, newLast = -1;
+            for (i = 0; i < N; i++) {
+                var dm = diameter[i], td = target[i];
+                if (dm <= 0) newLast = i;
+                var slow = i < noseStart ? 0.6 : (i >= tipStart ? 1.0 : 0.6 + 0.4 * (i - noseStart) / (tipStart - noseStart));
+                diameter[i] = toward(dm, td, slow * amount, 2 * amount);
+            }
+            if (lastObs > -1 && newLast == -1 && nA[0] < 0.05) addTrans(lastObs);
+            lastObs = newLast;
+            nDia[0] = toward(nDia[0], velumTarget, amount * 0.25, amount * 0.1);
+            nA[0] = nDia[0] * nDia[0];
+            calcRefl();
+        }
+        return out;
+    }
+    return { render: render, shape44: shape44 };
+})();
+if (typeof module !== 'undefined') module.exports = PT;
+
+</script>
+<script>var SING = (function () {
+    var VOW = {
+        a: { ti: 16, td: 2.6 }, i: { ti: 28, td: 2.3 }, u: { ti: 12, td: 2.05, lip: 0.7 },
+        e: { ti: 28, td: 3.2 }, o: { ti: 18, td: 2.3, lip: 0.7 }
+    };
+    var VGAIN = { a: 1, i: 1, u: 1, e: 1, o: 1 };
+    /* consonants: shape adds a constriction on top of the neighbouring vowel; vel = nasal; amp = voicing; fric = noise */
+    var CONS = {
+        m: { cons: [{ at: 42, d: 0 }], vel: 1, amp: 0.8, dur: 0.09 },
+        n: { cons: [{ at: 36, d: 0 }], vel: 1, amp: 0.8, dur: 0.09 },
+        b: { cons: [{ at: 42, d: 0 }], vel: 0, amp: 0.7, dur: 0.07 },
+        l: { cons: [{ at: 36, d: 0.45, w: 3 }], vel: 0, amp: 1, dur: 0.08 },
+        s: { cons: [{ at: 37, d: 0.5 }], vel: 0, amp: 0, fric: 1, fidx: 37, fdia: 0.5, dur: 0.12 },
+        y: { vowel: 'i', amp: 1, dur: 0.07 },
+        w: { vowel: 'u', amp: 1, dur: 0.07 }
+    };
+    function mix(a, b, k) { return { ti: a.ti + (b.ti - a.ti) * k, td: a.td + (b.td - a.td) * k, lip: (a.lip == null ? 1.5 : a.lip) + ((b.lip == null ? 1.5 : b.lip) - (a.lip == null ? 1.5 : a.lip)) * k }; }
+    /* notes: { t, dur, midi, on, vow: 'a' | 'ai', coda } ; returns frames */
+    function frames(notes, opt) {
+        var sr = opt.sr, BL = opt.block || 256, bt = BL / sr;
+        var end = 0; notes.forEach(function (n) { end = Math.max(end, n.t + n.dur); });
+        var total = Math.ceil((end + (opt.tail || 0.6)) / bt), out = [], k, t;
+        var segs = [];
+        notes.forEach(function (n, ni) {
+            var cOn = n.on && CONS[n.on], cCo = n.coda && CONS[n.coda];
+            var vows = n.vow.split(''), vend = n.t + n.dur - (cCo ? cCo.dur : 0.03);
+            var vstart = n.t + (cOn ? 0.03 : 0);
+            segs.push({ t0: n.t, t1: n.t + n.dur + 0.02, note: n, kind: 'note', v0: vstart, v1: vend });
+        });
+        var prevF = 0, vibNow = 0;
+        for (k = 0; k < total; k++) {
+            t = k * bt;
+            var cur = null, i;
+            for (i = 0; i < segs.length; i++) if (t >= segs[i].t0 - (segs[i].note.on ? CONS[segs[i].note.on].dur * 0.6 : 0) && t < segs[i].t1) cur = segs[i];
+            var fr = { ph: VOW.a, ten: 0.6, amp: 0, f: prevF || 140, vel: 0, gain: 1 };
+            if (cur) {
+                var n = cur.note, cOn = n.on && CONS[n.on], cCo = n.coda && CONS[n.coda];
+                var f = 440 * Math.pow(2, (n.midi - 69) / 12);
+                var vows = n.vow.split('');
+                var tv = Math.min(1, Math.max(0, (t - cur.v0) / Math.max(0.05, cur.v1 - cur.v0)));
+                var ph;
+                if (vows.length == 1) ph = VOW[vows[0]];
+                else { var x = Math.min(1, Math.max(0, (tv - 0.55) / 0.3)); ph = mix(VOW[vows[0]], VOW[vows[1]], x); }
+                var g = VGAIN[vows[0]];
+                var amp = 1, vel = 0, fric = 0, fidx, fdia;
+                var onStart = n.t - (cOn ? cOn.dur * 0.6 : 0), onEnd = onStart + (cOn ? cOn.dur : 0);
+                var coStart = n.t + n.dur - (cCo ? cCo.dur : 0);
+                var shape = { ti: ph.ti, td: ph.td, lip: ph.lip };
+                if (cOn && t < onEnd) {
+                    if (cOn.vowel) { shape = { ti: VOW[cOn.vowel].ti, td: VOW[cOn.vowel].td, lip: VOW[cOn.vowel].lip }; }
+                    else shape.cons = cOn.cons;
+                    amp = cOn.amp; vel = cOn.vel || 0; fric = cOn.fric || 0; fidx = cOn.fidx; fdia = cOn.fdia;
+                } else if (cCo && t >= coStart) {
+                    shape.cons = cCo.cons; amp = cCo.amp; vel = cCo.vel || 0; fric = cCo.fric || 0; fidx = cCo.fidx; fdia = cCo.fdia;
+                }
+                var rel = (t >= n.t + n.dur - 0.05) && !(cCo && t >= coStart) ? 0 : amp;   /* short release at note end */
+                var since = t - n.t, vd = Math.min(1, Math.max(0, (n.dur - 0.3) / 0.5)) * 0.013;
+                var vib = since < 0.22 ? 0 : vd * Math.min(1, (since - 0.22) / 0.45);
+                fr = { ph: shape, f: f, ten: 0.6, breath: 3, asp: 0.06, amp: rel, vel: vel, fric: fric, fidx: fidx, fdia: fdia, vib: vib,
+                       vrate: 5.0 + ((n.midi * 7) % 5) * 0.15, gain: g, snap: !prevF };
+                prevF = f;
+            } else { fr.f = prevF || 140; fr.ph = out.length ? out[out.length - 1].ph : VOW.a; fr.vel = 0; }
+            out.push(fr);
+        }
+        return out;
+    }
+    return { frames: frames, VOW: VOW, CONS: CONS, VGAIN: VGAIN };
+})();
+if (typeof module !== 'undefined') module.exports = SING;
+
+</script>
+<script>/* صوتي — Arabic speech renderer.
+ * Original code by the assistant for Gamal Ayman, 2026.
+ * Uses PT (vocal tract waveguide, MIT, Copyright 2017 Neil Thapen) and SING
+ * (sequencer, from Gamal's own voice-library) as the voiced core; everything
+ * else here (Arabic letters, prosody, consonant noise, WAV) is original.
+ */
+var VOICE = (function () {
+    'use strict';
+
+    /* ---------------- letters ---------------- */
+    /* c: consonant key, or null for a vowel letter. long: carries a long vowel. */
+    var LET = {
+        'ا': { v: 'a', long: 1 }, 'أ': { v: 'a' }, 'إ': { v: 'i' }, 'آ': { v: 'a', long: 1, madd: 1 },
+        'ٱ': { v: 'a' }, 'ى': { v: 'a', long: 1 }, 'ة': { v: 'a' }, 'ء': { c: 'Q' },
+        'ب': { c: 'b' }, 'ت': { c: 't' }, 'ث': { c: 'th' }, 'ج': { c: 'j' }, 'ح': { c: 'H' },
+        'خ': { c: 'kh' }, 'د': { c: 'd' }, 'ذ': { c: 'dh' }, 'ر': { c: 'r' }, 'ز': { c: 'z' },
+        'س': { c: 's' }, 'ش': { c: 'sh' }, 'ص': { c: 'S' }, 'ض': { c: 'D' }, 'ط': { c: 'T' },
+        'ظ': { c: 'Z' }, 'ع': { c: 'A' }, 'غ': { c: 'gh' }, 'ف': { c: 'f' }, 'ق': { c: 'q' },
+        'ك': { c: 'k' }, 'ل': { c: 'l' }, 'م': { c: 'm' }, 'ن': { c: 'n' }, 'ه': { c: 'h' },
+        'و': { c: 'w' }, 'ي': { c: 'y' }, 'ئ': { c: 'Q' }, 'ؤ': { c: 'Q' }
+    };
+    var SHORT = { '\u064E': 'a', '\u0650': 'i', '\u064F': 'u' };
+    var TANWIN = { '\u064B': 'a', '\u064D': 'i', '\u064C': 'u' };
+    var SHADDA = '\u0651', SUKUN = '\u0652';
+
+    /* ---------------- consonants ---------------- */
+    /* kind: stop | fric | nasal | glide | trill | phar
+       place sets the burst/noise spectrum.  cd = time before the vowel (s). */
+    var CONS = {
+        b:  { kind: 'stop',  voiced: 1, f: 900,  q: 1.1, cd: 0.050, amp: 0.30, pt: 'b' },
+        m:  { kind: 'nasal', voiced: 1, cd: 0.060, pt: 'm' },
+        n:  { kind: 'nasal', voiced: 1, cd: 0.055, pt: 'n' },
+        l:  { kind: 'glide', voiced: 1, cd: 0.050, pt: 'l' },
+        w:  { kind: 'glide', voiced: 1, cd: 0.045, pt: 'w' },
+        y:  { kind: 'glide', voiced: 1, cd: 0.045, pt: 'y' },
+        t:  { kind: 'stop',  voiced: 0, f: 4300, q: 0.9, cd: 0.062, amp: 0.52, asp: 0.020 },
+        T:  { kind: 'stop',  voiced: 0, f: 3100, q: 0.9, cd: 0.068, amp: 0.54, asp: 0.022 },
+        d:  { kind: 'stop',  voiced: 1, f: 3600, q: 0.9, cd: 0.055, amp: 0.40 },
+        D:  { kind: 'stop',  voiced: 1, f: 2700, q: 0.9, cd: 0.060, amp: 0.42 },
+        k:  { kind: 'stop',  voiced: 0, f: 1600, q: 0.9, cd: 0.064, amp: 0.52, asp: 0.028 },
+        q:  { kind: 'stop',  voiced: 0, f: 1200, q: 0.9, cd: 0.070, amp: 0.50, asp: 0.026 },
+        Q:  { kind: 'stop',  voiced: 0, f: 1200, q: 0.7, cd: 0.050, amp: 0.30, asp: 0.010 },
+        j:  { kind: 'stop',  voiced: 1, f: 2600, q: 1.0, cd: 0.070, amp: 0.36, fric: 0.045, ff: 2700, fq: 1.4 },
+        s:  { kind: 'fric',  voiced: 0, f: 6200, q: 1.6, cd: 0.085, amp: 0.20 },
+        S:  { kind: 'fric',  voiced: 0, f: 4900, q: 1.5, cd: 0.090, amp: 0.21 },
+        sh: { kind: 'fric',  voiced: 0, f: 2400, q: 1.8, cd: 0.085, amp: 0.22 },
+        z:  { kind: 'fric',  voiced: 1, f: 5600, q: 1.6, cd: 0.075, amp: 0.16 },
+        dh: { kind: 'fric',  voiced: 1, f: 4600, q: 1.4, cd: 0.070, amp: 0.15 },
+        th: { kind: 'fric',  voiced: 0, f: 4800, q: 1.3, cd: 0.075, amp: 0.16 },
+        Z:  { kind: 'fric',  voiced: 1, f: 3000, q: 1.4, cd: 0.080, amp: 0.16 },
+        f:  { kind: 'fric',  voiced: 0, f: 2600, q: 1.1, cd: 0.080, amp: 0.17 },
+        kh: { kind: 'fric',  voiced: 0, f: 1300, q: 1.3, cd: 0.085, amp: 0.19 },
+        gh: { kind: 'fric',  voiced: 1, f: 1100, q: 1.3, cd: 0.080, amp: 0.16 },
+        H:  { kind: 'fric',  voiced: 0, f: 1250, q: 1.2, cd: 0.085, amp: 0.16 },
+        h:  { kind: 'fric',  voiced: 0, f: 1300, q: 0.9, cd: 0.060, amp: 0.10 },
+        A:  { kind: 'phar',  voiced: 1, f: 1200, q: 1.0, cd: 0.075, amp: 0.30 },
+        r:  { kind: 'trill', voiced: 1, cd: 0.060, amp: 0.45 }
+    };
+
+    /* ---------------- text to syllables ---------------- */
+    function norm(txt) {
+        var s = String(txt || '');
+        s = s.replace(/[\u0640]/g, '');
+        s = s.replace(/\u0653|\u0654|\u0655|\u0670/g, '');
+        s = s.replace(/[\u0660-\u0669]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0x0660 + 48); });
+        s = s.replace(/[\u06F0-\u06F9]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0x06F0 + 48); });
+        return s;
+    }
+
+    var ONES = ['صفر', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة',
+        'عشرة', 'حداشر', 'اتناشر', 'تلتاشر', 'أربعتاشر', 'خمستاشر', 'ستاشر', 'سبعتاشر', 'تمنتاشر', 'تسعتاشر'];
+    var TENS = ['', '', 'عشرين', 'تلاتين', 'أربعين', 'خمسين', 'ستين', 'سبعين', 'تمانين', 'تسعين'];
+    var HUND = ['', 'مية', 'ميتين', 'تلتمية', 'أربعمية', 'خمسمية', 'ستمية', 'سبعمية', 'تمنمية', 'تسعمية'];
+
+    function numWords(n) {
+        n = Math.floor(n);
+        if (n < 0) return 'سالب ' + numWords(-n);
+        if (n < 20) return ONES[n];
+        if (n < 100) { var t = Math.floor(n / 10), u = n % 10; return u ? ONES[u] + ' و' + TENS[t] : TENS[t]; }
+        if (n < 1000) {
+            var h = Math.floor(n / 100), rest = n % 100;
+            return rest ? HUND[h] + ' و' + numWords(rest) : HUND[h];
+        }
+        if (n < 1000000) {
+            var th = Math.floor(n / 1000), rest2 = n % 1000;
+            var head = th === 1 ? 'ألف' : th === 2 ? 'ألفين' : (th < 11 ? ONES[th] + ' آلاف' : numWords(th) + ' ألف');
+            return rest2 ? head + ' و' + numWords(rest2) : head;
+        }
+        return String(n).split('').map(function (d) { return ONES[+d]; }).join(' ');
+    }
+
+    /* tokens: {t:'w', s:'كلمة'} | {t:'p', s:'،'} */
+    function tokenize(txt) {
+        var s = norm(txt), out = [], i = 0, buf = '';
+        var AR = /[\u0621-\u064A\u0671\u064B-\u0652\u0670]/;
+        function flush() { if (buf) { out.push({ t: 'w', s: buf }); buf = ''; } }
+        while (i < s.length) {
+            var ch = s[i];
+            if (/[0-9]/.test(ch)) {
+                var num = '';
+                while (i < s.length && /[0-9]/.test(s[i])) { num += s[i]; i++; }
+                flush();
+                out.push({ t: 'w', s: numWords(parseInt(num, 10)) });
+                continue;
+            }
+            if (AR.test(ch)) { buf += ch; i++; continue; }
+            if (/[A-Za-z]/.test(ch)) {
+                var lat = '';
+                while (i < s.length && /[A-Za-z]/.test(s[i])) { lat += s[i]; i++; }
+                flush();
+                out.push({ t: 'skip', s: lat });
+                continue;
+            }
+            if (/[،,؛;:.!?؟…\-—\n]/.test(ch)) { flush(); out.push({ t: 'p', s: ch }); i++; continue; }
+            flush(); i++;
+        }
+        flush();
+        return out;
+    }
+
+    /* word -> units: {c: consonant key} and/or {v: 'a'|'i'|'u', long: 1}
+       Arabic text is usually undiacritised, so most consonants arrive with no vowel.
+       Vowel letters attach a long vowel to the consonant before them. */
+    function parseUnits(w, missing) {
+        var letters = [], i, ch, code;
+        for (i = 0; i < w.length; i++) {
+            ch = w[i]; code = w.charCodeAt(i);
+            if (code >= 0x064B && code <= 0x0652) { if (letters.length) letters[letters.length - 1].marks.push(ch); continue; }
+            letters.push({ ch: ch, marks: [] });
+        }
+        var units = [];
+        function bare() {
+            var u = units[units.length - 1];
+            return (u && u.c && !u.v && !u.long) ? u : null;
+        }
+        letters.forEach(function (L) {
+            var def = LET[L.ch];
+            if (!def) { missing[L.ch] = 1; return; }
+            if (def.c) {
+                var u = { c: def.c, letter: L.ch }, shadda = 0;
+                L.marks.forEach(function (m) {
+                    if (TANWIN[m]) u.v = TANWIN[m];
+                    else if (SHORT[m]) u.v = SHORT[m];
+                    else if (m === SHADDA) shadda = 1;
+                });
+                units.push(u);
+                if (shadda) units.push({ c: def.c, gem: 1 });
+                return;
+            }
+            /* vowel letter */
+            if (def.madd) { var b0 = bare(); if (b0) b0.long = 1; else units.push({ v: 'a', long: 1 }); return; }
+            if (def.long) {
+                var b1 = bare();
+                if (b1) b1.long = 1; else units.push({ v: def.v || 'a', long: 1 });
+                return;
+            }
+            units.push({ v: def.v || 'a' });
+        });
+        /* و and ي between consonants are long vowels far more often than glides */
+        for (var q = 1; q < units.length - 1; q++) {
+            var u2 = units[q];
+            if (u2.c === 'w' || u2.c === 'y') {
+                var before = units[q - 1], after = units[q + 1];
+                if (before.c && !before.v && !before.long && (after.c || after.v)) { before.long = 1; units.splice(q, 1); q--; }
+            }
+        }
+        return units;
+    }
+
+    /* units -> syllables using Arabic syllable shapes (CV, CVC, CVV, CVVC) */
+    function syllabify(units) {
+        var out = [], n = units.length, i = 0;
+        function countCons(from) { var k = 0; for (var j = from; j < n; j++) if (units[j].c) k++; return k; }
+        /* leading vowel + one consonant = VC (ال، أنا) */
+        if (units[0] && !units[0].c && units[0].v) {
+            var s0 = { on: null, v: units[0].v, coda: null, long: units[0].long ? 1 : 0 };
+            if (units[1] && units[1].c && !units[1].v && !units[1].long) { s0.coda = units[1].c; i = 2; } else i = 1;
+            out.push(s0);
+        }
+        while (i < n) {
+            var u = units[i];
+            if (!u.c) { out.push({ on: null, v: u.v || 'a', coda: null, long: u.long ? 1 : 0 }); i++; continue; }
+            var syl = { on: u.c, v: u.v || null, coda: null, long: u.long ? 1 : 0 };
+            var last = (i === n - 1);
+            if (syl.v || syl.long) {
+                if (!syl.v) syl.v = 'a';
+                /* a final bare consonant closes the syllable instead of taking a vowel */
+                if (units[i + 1] && !units[i + 1].c && units[i + 1].v && i + 1 === n - 1 && !syl.long) {
+                    syl.long = 1; i++;
+                }
+            } else if (last) {
+                var prev = out[out.length - 1];
+                if (prev && !prev.coda) { prev.coda = u.c; i++; continue; }
+                syl.v = 'a';
+            } else {
+                syl.v = 'a';
+                var nx = units[i + 1], rest = countCons(i + 1);
+                if (nx && nx.c && !nx.v && !nx.long && rest >= 2 && !nx.gem) { syl.coda = nx.c; i++; }
+            }
+            out.push(syl); i++;
+        }
+        for (var t = 0; t < out.length; t++) {
+            if (!out[t].on && out[t].v && t > 0 && !out[t].coda && !out[t].long) {
+                if (!out[t - 1].long) { out[t - 1].long = 1; out.splice(t, 1); t--; }
+            }
+        }
+        out.forEach(function (s) {
+            if (s.coda === 'y' && s.v === 'a') { s.vow = 'ai'; s.coda = null; }
+            else if (s.coda === 'w' && s.v === 'a') { s.vow = 'au'; s.coda = null; }
+            else s.vow = s.v;
+        });
+        return out;
+    }
+
+    function parseWord(w, missing) { return syllabify(parseUnits(w, missing)); }
+
+    /* ---------------- plan: syllables on a timeline ---------------- */
+    function isPunctPause(ch) {
+        if (ch === '،' || ch === ',') return 0.20;
+        if (ch === '؛' || ch === ';') return 0.24;
+        if (ch === ':' ) return 0.26;
+        if (ch === '.' || ch === '!' || ch === '?' || ch === '؟' || ch === '…') return 0.38;
+        if (ch === '\n') return 0.42;
+        return 0.10;
+    }
+
+    function plan(txt, pre) {
+        var toks = tokenize(txt), missing = {}, sylls = [], i, k;
+        for (i = 0; i < toks.length; i++) {
+            if (toks[i].t !== 'w') continue;
+            var ws = parseWord(toks[i].s, missing);
+            for (k = 0; k < ws.length; k++) { ws[k].wordStart = (k === 0); ws[k].wordEnd = (k === ws.length - 1); ws[k].word = toks[i].s; sylls.push(ws[k]); }
+            sylls[sylls.length - 1].wordEnd = 1;
+            sylls[sylls.length - 1].gap = 1;
+        }
+        if (!sylls.length) return { notes: [], cons: [], dur: 0, missing: [], sylls: [] };
+
+        var rate = pre.rate || 1, expr = pre.expr == null ? 1 : pre.expr;
+        var t = 0.05, notes = [], cons = [], sentencePos = 0, sentenceLen = 0, sent = [];
+        var q = /[?؟]\s*$/.test(txt), ex = /!\s*$/.test(txt);
+        var lastPunct = '';
+
+        function pushSentenceBreak() {
+            var prev = notes[notes.length - 1];
+            if (prev) prev.dur *= 1.28;
+        }
+
+        for (i = 0; i < toks.length; i++) {
+            if (toks[i].t === 'p') {
+                var pz = isPunctPause(toks[i].s) / Math.max(0.6, rate);
+                t += pz;
+                lastPunct = toks[i].s;
+                if (pz >= 0.3) { sentencePos = 0; sentenceLen = 0; sent.push(i); }
+                continue;
+            }
+            if (toks[i].t === 'skip') continue;
+            /* word */
+            var ws = parseWord(toks[i].s, missing);
+            for (k = 0; k < ws.length; k++) {
+                var s = ws[k], cd = 0, cdef = s.on ? CONS[s.on] : null;
+                if (cdef) cd = cdef.cd / Math.max(0.7, Math.sqrt(rate));
+                var vdur = (s.long ? 0.155 : 0.095) / rate;
+                if (s.coda) vdur += 0.03 / rate;
+                if (k === ws.length - 1) vdur *= 1.08;
+                vdur += 0.05;   /* SING silences the last 50 ms of every note */
+                /* pitch */
+                var midi = pre.midi;
+                var decl = 0.7 - 1.5 * Math.min(1, sentencePos / 8);
+                midi += decl * expr;
+                if (k === 0) midi += 0.5 * expr;
+                if (s.long) midi += 0.25 * expr;
+                if (k === ws.length - 1 && ws.length > 1) midi -= 0.35 * expr;
+                notes.push({ t: t + cd, dur: vdur, midi: midi, on: (cdef && cdef.pt) ? cdef.pt : null, vow: s.vow, coda: null, codaC: s.coda || null });
+                var f0 = 440 * Math.pow(2, (midi - 69) / 12);
+                if (cdef && (cdef.kind === 'phar' || cdef.kind === 'trill')) {
+                    /* voiced: give it its own short note so the pitch runs on */
+                    notes.push({ t: t, dur: cd + 0.05, midi: midi - 0.8, on: null, vow: 'a', coda: null });
+                    cons.push({ t: t, dur: cd, c: s.on, f0: f0 });
+                } else if (cdef && !cdef.pt) cons.push({ t: t, dur: cd, c: s.on, f0: f0 });
+                else if (s.on === 'b') cons.push({ t: t + cd - 0.014, dur: 0.014, c: 'b', f0: f0 });
+                else if (cdef && cdef.voiced) cons.push({ t: t, dur: cd, c: s.on, f0: f0, soft: 1 });
+                t += cd + vdur;
+                sentencePos++;
+            }
+            /* word gap */
+            if (toks[i + 1] && toks[i + 1].t === 'w') t += 0.045 / rate;
+        }
+        /* final contour */
+        if (q && notes.length) {
+            for (var z = Math.max(0, notes.length - 2); z < notes.length; z++) notes[z].midi += 3.2 * expr;
+        } else if (ex && notes.length) {
+            notes[notes.length - 1].midi += 1.5 * expr;
+        } else if (notes.length > 1) {
+            notes[notes.length - 1].midi -= 1.4 * expr;
+        }
+        return { notes: notes, cons: cons, dur: t + 0.25, missing: Object.keys(missing), sylls: sylls };
+    }
+
+    /* ---------------- signal helpers ---------------- */
+    function rnd(seed) { var s = seed >>> 0 || 7; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 * 2 - 1; }; }
+
+    function bandpass(sr, f, q) {
+        var w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * q), a0 = 1 + al;
+        var b0 = al / a0, b2 = -al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0;
+        var x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        return function (x) {
+            var y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
+            x2 = x1; x1 = x; y2 = y1; y1 = y; return y;
+        };
+    }
+    function lowpass(sr, f, q) {
+        var w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * q), a0 = 1 + al, cw = Math.cos(w);
+        var b0 = (1 - cw) / 2 / a0, b1 = (1 - cw) / a0, b2 = b0, a1 = -2 * cw / a0, a2 = (1 - al) / a0;
+        var x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        return function (x) {
+            var y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+            x2 = x1; x1 = x; y2 = y1; y1 = y; return y;
+        };
+    }
+
+    /* ---------------- consonant layer ---------------- */
+    function addConsonants(out, sr, events, pre, rngSeed) {
+        var seed = rngSeed || 11;
+        events.forEach(function (ev) {
+            var def = CONS[ev.c];
+            if (!def) return;
+            var start = Math.max(0, Math.floor(ev.t * sr));
+            var len = Math.max(1, Math.floor(ev.dur * sr));
+            var r = rnd(seed + Math.round(ev.t * 1000));
+            var i, idx;
+            if (def.kind === 'fric' || def.kind === 'phar' || def.kind === 'trill') {
+                var bp = bandpass(sr, def.f || 2000, def.q || 1.2);
+                var lpv = def.voiced ? lowpass(sr, 1100, 0.7) : null;
+                var f0 = ev.f0 || 110;
+                for (i = 0; i < len; i++) {
+                    idx = start + i;
+                    if (idx >= out.length) break;
+                    var p = i / len;
+                    var env = Math.min(1, p / 0.18) * Math.min(1, (1 - p) / 0.28);
+                    var n = bp(r()) * 2.6 * env * def.amp * (ev.soft ? 0.55 : 1);
+                    if (def.voiced) {
+                        var ph = (i / sr) * f0;
+                        var buzz = lpv(Math.sin(2 * Math.PI * ph) + 0.4 * Math.sin(4 * Math.PI * ph)) * 0.5 * env;
+                        n += buzz * (def.amp * 2.2);
+                    }
+                    if (def.kind === 'phar') { out[idx] = out[idx] * 0.55 + n * 0.55; }
+                    else if (def.kind === 'trill') {
+                        var tap = Math.abs(Math.sin(Math.PI * 3 * p));
+                        out[idx] = out[idx] * (0.20 + 0.80 * tap);
+                    } else {
+                        out[idx] = out[idx] * 0.15 + n;
+                    }
+                }
+                if (def.voiced) { /* keep a little voicing under the noise */ }
+            }
+            if (def.kind === 'stop') {
+                /* closure: near-silence, with a faint voiced murmur when voiced */
+                var closeEnd = Math.max(0, Math.floor((ev.t + ev.dur - 0.004) * sr));
+                for (i = start; i < closeEnd && i < out.length; i++) {
+                    var pp = (i - start) / Math.max(1, closeEnd - start);
+                    out[i] = out[i] * 0.03 + (def.voiced ? Math.sin(2 * Math.PI * 110 * (i / sr)) * 0.010 * pp : 0);
+                }
+                /* burst */
+                var bl = Math.floor(0.016 * sr);
+                var bb = bandpass(sr, def.f, def.q), lb = lowpass(sr, def.f * 1.6, 0.8);
+                var b0 = Math.min(out.length, Math.floor((ev.t + ev.dur) * sr));
+                for (i = 0; i < bl; i++) {
+                    idx = b0 + i;
+                    if (idx >= out.length) break;
+                    var e2 = Math.exp(-i / (0.004 * sr));
+                    out[idx] += (bb(r()) * 0.9 + lb(r()) * 0.35) * e2 * def.amp * (def.voiced ? 0.7 : 1);
+                }
+                /* aspiration after the burst */
+                if (def.asp) {
+                    var al = Math.floor(def.asp * 2.4 * sr), ap = bandpass(sr, def.f * 0.75, 0.8);
+                    for (i = 0; i < al; i++) {
+                        idx = b0 + bl + i;
+                        if (idx >= out.length) break;
+                        var ae = Math.exp(-i / (def.asp * sr));
+                        out[idx] += ap(r()) * 1.5 * ae * def.amp * 0.5;
+                    }
+                }
+                /* affricate tail (ج) */
+                if (def.fric) {
+                    var fl = Math.floor(def.fric * sr), fp = bandpass(sr, def.ff, def.fq);
+                    for (i = 0; i < fl; i++) {
+                        idx = b0 + bl + i;
+                        if (idx >= out.length) break;
+                        var fe = Math.min(1, i / (0.008 * sr)) * Math.exp(-i / (def.fric * 1.1 * sr));
+                        out[idx] += fp(r()) * 2.0 * fe * def.amp * 0.8;
+                    }
+                }
+            }
+        });
+    }
+
+    /* breath layer: low-level noise over voiced parts */
+    function addBreath(out, sr, amt) {
+        if (!amt || amt <= 0) return;
+        var bp = bandpass(sr, 1800, 0.7), r = rnd(29), e = 0;
+        for (var i = 0; i < out.length; i++) {
+            e = e * 0.995 + Math.abs(out[i]) * 0.005;
+            out[i] += bp(r()) * 0.9 * amt * Math.min(1, e * 22);
+        }
+    }
+
+    function resample(buf, factor) {
+        if (!factor || Math.abs(factor - 1) < 0.001) return buf;
+        var n = Math.max(1, Math.floor(buf.length / factor)), out = new Float32Array(n);
+        for (var i = 0; i < n; i++) {
+            var x = i * factor, i0 = Math.floor(x), f = x - i0;
+            var a = buf[Math.min(buf.length - 1, i0)], b = buf[Math.min(buf.length - 1, i0 + 1)];
+            out[i] = a + (b - a) * f;
+        }
+        return out;
+    }
+
+    function fade(buf, sr, ms) {
+        var n = Math.floor(sr * ms / 1000);
+        for (var i = 0; i < n && i < buf.length; i++) {
+            buf[i] *= i / n;
+            buf[buf.length - 1 - i] *= i / n;
+        }
+    }
+
+    /* ---------------- render ---------------- */
+    function render(txt, pre, opt) {
+        opt = opt || {};
+        var sr = opt.sr || 22050;
+        var p = plan(txt, pre);
+        if (!p.notes.length) return { pcm: new Float32Array(0), sr: sr, missing: p.missing, plan: p, ms: 0 };
+        var frames = SING.frames(p.notes, { sr: sr, block: 256, tail: 0.45 });
+        var out = PT.render(frames, { sr: sr, block: 256, seed: (pre.seed || 5) });
+        addConsonants(out, sr, p.cons, pre, (pre.seed || 5) * 13);
+        addBreath(out, sr, pre.breath || 0);
+        out = resample(out, pre.size || 1);
+        /* normalise to -1.5 dBFS */
+        var peak = 0, i;
+        for (i = 0; i < out.length; i++) if (Math.abs(out[i]) > peak) peak = Math.abs(out[i]);
+        if (peak > 0) { var g = 0.84 / peak; for (i = 0; i < out.length; i++) out[i] *= g; }
+        fade(out, sr, 8);
+        return { pcm: out, sr: sr, missing: p.missing, plan: p, ms: Math.round(out.length / sr * 1000) };
+    }
+
+    function wavBytes(pcm, sr) {
+        var n = pcm.length, ab = new Uint8Array(44 + n * 2), dv = new DataView(ab.buffer);
+        function str(off, s) { for (var i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); }
+        str(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+        dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+        dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+        str(36, 'data'); dv.setUint32(40, n * 2, true);
+        for (var i = 0; i < n; i++) {
+            var v = Math.max(-1, Math.min(1, pcm[i]));
+            dv.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+        }
+        return ab;
+    }
+
+    return { render: render, wavBytes: wavBytes, plan: plan, CONS: CONS, numWords: numWords, tokenize: tokenize };
+})();
+if (typeof module !== 'undefined') module.exports = VOICE;
+</script>
+<script>/* صوتي — واجهة الصفحة. كل الكود هنا أصلي. © جمال أيمن */
+(function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var ar = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+
+    var VOICES = [
+        { id: 'teacher', name: 'المعلّم', note: 'واضح ومتزن، للشرح والدروس', midi: 47, rate: 0.95, size: 1.02, expr: 1.0, breath: 0.0 },
+        { id: 'anchor', name: 'المذيع', note: 'صوت غليظ، إيقاع ثابت', midi: 43, rate: 0.88, size: 1.04, expr: 1.25, breath: 0.05 },
+        { id: 'story', name: 'الحكّاء', note: 'دافئ، بيحبّط في آخر الجملة', midi: 49, rate: 0.86, size: 1.03, expr: 1.6, breath: 0.1 },
+        { id: 'young', name: 'الشاب', note: 'سريع وحيوي', midi: 52, rate: 1.12, size: 0.96, expr: 1.2, breath: 0.05 },
+        { id: 'girl', name: 'الطفلة', note: 'رفيع وطفولي', midi: 62, rate: 1.05, size: 0.87, expr: 1.5, breath: 0.1 },
+        { id: 'calm', name: 'الهادئ', note: 'هادي ومطمّن، بتنفّس واضح', midi: 46, rate: 0.9, size: 1.02, expr: 0.7, breath: 0.35 },
+        { id: 'warm', name: 'الحماسي', note: 'علو ونزول في النغمة', midi: 51, rate: 1.18, size: 0.98, expr: 1.9, breath: 0.05 },
+        { id: 'elder', name: 'الشيخ', note: 'بطيء وثقيل', midi: 41, rate: 0.8, size: 1.06, expr: 0.8, breath: 0.15 }
+    ];
+    var state = { voice: VOICES[0], pcm: null, sr: 22050, blob: null, ms: 0, text: '', busy: false };
+
+    function curPreset() {
+        var v = state.voice;
+        return {
+            midi: v.midi + (+$('sPitch').value || 0),
+            rate: Math.max(0.6, v.rate * (+$('sRate').value || 1)),
+            size: v.size, expr: v.expr,
+            breath: Math.max(0, v.breath + (+$('sBreath').value || 0)),
+            seed: 5
+        };
+    }
+
+    function paintVoices() {
+        var box = $('voices'); box.innerHTML = '';
+        VOICES.forEach(function (v) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'vcard' + (v.id === state.voice.id ? ' on' : '');
+            b.setAttribute('aria-pressed', v.id === state.voice.id ? 'true' : 'false');
+            b.innerHTML = '<b>' + v.name + '</b><span>' + v.note + '</span>';
+            b.onclick = function () {
+                state.voice = v;
+                $('sPitch').value = 0; $('sRate').value = 1; $('sBreath').value = 0;
+                paintVoices(); status('');
+            };
+            box.appendChild(b);
+        });
+    }
+
+    function status(msg, busy) {
+        $('st').textContent = msg || '';
+        $('st').style.display = msg ? 'block' : 'none';
+        $('bar').style.width = (busy || 0) + '%';
+        $('barWrap').style.display = busy != null ? 'block' : 'none';
+    }
+
+    /* split long text at sentence ends so the phone never freezes */
+    function chunks(txt, max) {
+        var parts = txt.split(/(?<=[.!?؟…\n،؛:])\s+/), out = [], cur = '';
+        parts.forEach(function (p) {
+            if ((cur + ' ' + p).length > max && cur) { out.push(cur); cur = p; }
+            else cur = cur ? cur + ' ' + p : p;
+        });
+        if (cur) out.push(cur);
+        var flat = [];
+        out.forEach(function (c) {
+            while (c.length > max) { flat.push(c.slice(0, max)); c = c.slice(max); }
+            flat.push(c);
+        });
+        return flat;
+    }
+
+    function concat(list, sr) {
+        var total = 0, i;
+        list.forEach(function (b) { total += b.length; });
+        var out = new Float32Array(total + Math.max(0, list.length - 1) * Math.floor(sr * 0.10));
+        var off = 0;
+        list.forEach(function (b, k) {
+            out.set(b, off); off += b.length;
+            if (k < list.length - 1) off += Math.floor(sr * 0.10);
+        });
+        return out;
+    }
+
+    function generate() {
+        if (state.busy) return;
+        var txt = $('txt').value.trim();
+        if (!txt) { status('اكتب حاجة الأول'); return; }
+        var test = VOICE.tokenize(txt).filter(function (t) { return t.t === 'w'; });
+        if (!test.length) { status('مفيش حروف عربي في النص'); return; }
+        state.busy = true; $('go').disabled = true;
+        status('بجهّز الصوت…', 0);
+        var pre = curPreset();
+        var parts = chunks(txt, 170), bufs = [], i = 0, sr = 22050;
+        function step() {
+            if (i >= parts.length) { finish(); return; }
+            try {
+                var r = VOICE.render(parts[i], pre, { sr: sr });
+                if (r.pcm.length) bufs.push(r.pcm);
+                sr = r.sr;
+            } catch (e) { state.busy = false; $('go').disabled = false; status('حصلت مشكلة وأنا بجهّز الصوت'); return; }
+            i++;
+            status('بجهّز الصوت… ' + ar(Math.round(i / parts.length * 100)) + '٪', Math.round(i / parts.length * 100));
+            setTimeout(step, 12);
+        }
+        function finish() {
+            var pcm = concat(bufs, sr);
+            var bytes = VOICE.wavBytes(pcm, sr);
+            state.pcm = pcm; state.sr = sr; state.ms = Math.round(pcm.length / sr * 1000);
+            state.text = txt;
+            state.blob = new Blob([bytes], { type: 'audio/wav' });
+            var url = URL.createObjectURL(state.blob);
+            $('player').src = url;
+            $('player').style.display = 'block';
+            $('result').style.display = 'block';
+            $('len').textContent = (state.ms / 1000).toFixed(1) + ' ثانية · ' + Math.round(bytes.length / 1024) + ' ك.ب';
+            $('dl').href = url;
+            $('dl').download = 'sawti-' + state.voice.id + '-' + Date.now().toString(36).slice(-4) + '.wav';
+            $('dl').setAttribute('download', $('dl').download);
+            $('go').disabled = false; state.busy = false;
+            status('خلص. الصوت ' + (state.ms / 1000).toFixed(1) + ' ثانية', 100);
+            setTimeout(function () { $('barWrap').style.display = 'none'; }, 700);
+            try { $('player').play(); } catch (e) { }
+        }
+        setTimeout(step, 20);
+    }
+
+    /* ---------- library (IndexedDB) ---------- */
+    var DB = null;
+    function db() {
+        return new Promise(function (res, rej) {
+            if (DB) return res(DB);
+            var r = indexedDB.open('sawti', 1);
+            r.onupgradeneeded = function () { r.result.createObjectStore('clips', { keyPath: 'id' }); };
+            r.onsuccess = function () { DB = r.result; res(DB); };
+            r.onerror = function () { rej(r.error); };
+        });
+    }
+    function tx(mode) { return db().then(function (d) { return d.transaction('clips', mode).objectStore('clips'); }); }
+    function req(r) { return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+
+    function saveClip() {
+        if (!state.blob) return;
+        var name = state.voice.name + ' · ' + state.text.split(/\s+/).slice(0, 3).join(' ');
+        var item = { id: 'c' + Date.now().toString(36), name: name, text: state.text, voice: state.voice.name, ms: state.ms, size: state.blob.size, date: Date.now(), blob: state.blob };
+        tx('readwrite').then(function (s) { return req(s.put(item)); }).then(function () {
+            status('اتحفظ في المكتبة');
+            paintLib();
+        }).catch(function () { status('مش قادر أحفظ — يمكن الذاكرة مليانة'); });
+    }
+
+    function paintLib() {
+        tx('readonly').then(function (s) { return req(s.getAll()); }).then(function (list) {
+            list = (list || []).sort(function (a, b) { return b.date - a.date; });
+            var box = $('lib');
+            $('libWrap').style.display = list.length ? 'block' : 'none';
+            box.innerHTML = '';
+            var total = 0;
+            list.forEach(function (c) {
+                total += c.size || 0;
+                var el = document.createElement('div');
+                el.className = 'clip';
+                el.innerHTML = '<div class="cTop"><b>' + esc(c.voice) + '</b><i>' + (c.ms / 1000).toFixed(1) + ' ث</i></div>' +
+                    '<div class="cTxt">' + esc(c.text.slice(0, 70)) + (c.text.length > 70 ? '…' : '') + '</div>' +
+                    '<div class="cActs"><button type="button" data-a="play">▶ اسمع</button>' +
+                    '<button type="button" data-a="dl">⤓ نزّل</button>' +
+                    '<button type="button" data-a="del">احذف</button></div>';
+                el.querySelector('[data-a="play"]').onclick = function () {
+                    var u = URL.createObjectURL(c.blob);
+                    var a = new Audio(u); a.play();
+                };
+                el.querySelector('[data-a="dl"]').onclick = function () {
+                    var u = URL.createObjectURL(c.blob), a = document.createElement('a');
+                    a.href = u; a.download = 'sawti-' + c.id + '.wav'; a.click();
+                };
+                el.querySelector('[data-a="del"]').onclick = function () {
+                    tx('readwrite').then(function (s) { return req(s.delete(c.id)); }).then(paintLib);
+                };
+                box.appendChild(el);
+            });
+            $('libSize').textContent = 'المكتبة: ' + list.length + ' مقطع · ' + (total / 1048576).toFixed(1) + ' م.ب';
+        }).catch(function () { });
+    }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+    /* ---------- system voices ---------- */
+    var sysList = [];
+    function fillSys() {
+        if (!('speechSynthesis' in window)) { $('sysNote').textContent = 'المتصفح ده مش فيه أصوات جاهزة'; return; }
+        var all = speechSynthesis.getVoices() || [];
+        sysList = all.filter(function (v) { return /^ar/i.test(v.lang); });
+        if (!sysList.length) sysList = all;
+        var sel = $('sysVoice'); sel.innerHTML = '';
+        if (!sysList.length) { $('sysNote').textContent = 'مفيش أصوات على الجهاز — جرّب تحمّل أصوات عربي من إعدادات الصوت'; return; }
+        sysList.forEach(function (v, i) {
+            var o = document.createElement('option');
+            o.value = i; o.textContent = v.name + ' (' + v.lang + ')';
+            sel.appendChild(o);
+        });
+        var arv = sysList.findIndex(function (v) { return /^ar/i.test(v.lang); });
+        if (arv >= 0) sel.value = arv;
+    }
+    function speakSys() {
+        if (!('speechSynthesis' in window)) return;
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance($('txt').value.trim().slice(0, 800));
+        var v = sysList[+$('sysVoice').value];
+        if (v) { u.voice = v; u.lang = v.lang; }
+        else u.lang = 'ar-EG';
+        u.rate = +$('sysRate').value || 1;
+        speechSynthesis.speak(u);
+    }
+
+    /* ---------- tabs ---------- */
+    function tab(which) {
+        var own = which === 'own';
+        $('paneOwn').style.display = own ? 'block' : 'none';
+        $('paneSys').style.display = own ? 'none' : 'block';
+        $('tabOwn').className = own ? 'tab on' : 'tab';
+        $('tabSys').className = own ? 'tab' : 'tab on';
+        if (!own) fillSys();
+    }
+
+    /* ---------- boot ---------- */
+    function boot() {
+        paintVoices();
+        $('go').onclick = generate;
+        $('save').onclick = saveClip;
+        $('tabOwn').onclick = function () { tab('own'); };
+        $('tabSys').onclick = function () { tab('sys'); };
+        $('sysPlay').onclick = speakSys;
+        $('sysStop').onclick = function () { speechSynthesis.cancel(); };
+        $('sPitch').oninput = function () { $('vPitch').textContent = (this.value > 0 ? '+' : '') + ar(this.value); };
+        $('sRate').oninput = function () { $('vRate').textContent = (+this.value).toFixed(2).replace('.', '٫'); };
+        $('sBreath').oninput = function () { $('vBreath').textContent = Math.round(this.value * 100) + '٪'; };
+        $('clear').onclick = function () { $('txt').value = ''; $('txt').focus(); };
+        $('sample').onclick = function () {
+            $('txt').value = 'أهلاً يا جمال. النهاردة هنتكلم عن حاجة بسيطة: الصوت اللي بيطلع من تليفونك، من غير نت ومن غير فلوس.';
+        };
+        if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = fillSys; setTimeout(fillSys, 300); }
+        paintLib();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    window.__sawti = { generate: generate, state: state, VOICE: VOICE };
+})();
+</script>
+</body>
+</html>
