@@ -31,9 +31,9 @@ select{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;f
 .vcard b{display:block;font-size:15px}
 .vcard span{display:block;font-size:12px;color:var(--mut);line-height:1.4;margin-top:2px}
 .vcard.on{border-color:var(--teal);background:#eaf5f3;box-shadow:inset 0 0 0 1px var(--teal)}
-.slider{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:8px;margin:8px 0}
+.slider{display:grid;grid-template-columns:58px 1fr 54px;align-items:center;gap:8px;margin:8px 0}
 .slider label{margin:0}
-.slider output{font-size:13px;color:var(--teal);text-align:left;font-variant-numeric:tabular-nums}
+.slider output{font-size:12.5px;white-space:nowrap;color:var(--teal);text-align:left;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--teal);height:28px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:12px;border:1px solid var(--teal);background:var(--teal);color:#fff;font:inherit;font-weight:600;text-decoration:none}
 .btn.ghost{background:#fff;color:var(--teal)}
@@ -1121,7 +1121,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         $('sysPlay').onclick = speakSys;
         $('sysStop').onclick = function () { speechSynthesis.cancel(); };
         $('sPitch').oninput = function () { $('vPitch').textContent = (this.value > 0 ? '+' : '') + ar(this.value); };
-        $('sRate').oninput = function () { $('vRate').textContent = (+this.value).toFixed(2).replace('.', '٫'); };
+        $('sRate').oninput = function () { $('vRate').textContent = ar((+this.value).toFixed(2).replace('.', '٫')); };
         $('sBreath').oninput = function () { $('vBreath').textContent = Math.round(this.value * 100) + '٪'; };
         $('clear').onclick = function () { $('txt').value = ''; $('txt').focus(); };
         $('sample').onclick = function () {
