@@ -81,9 +81,9 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
 
     <div class="card">
       <h2>الضبط</h2>
-      <div class="slider"><label for="sPitch">النبرة</label><input id="sPitch" type="range" min="-6" max="6" step="1" value="0"><output id="vPitch">٠</output></div>
-      <div class="slider"><label for="sRate">السرعة</label><input id="sRate" type="range" min="0.75" max="1.35" step="0.05" value="1"><output id="vRate">١٫٠٠</output></div>
-      <div class="slider"><label for="sBreath">التنفّس</label><input id="sBreath" type="range" min="0" max="1" step="0.05" value="0"><output id="vBreath">٠٪</output></div>
+      <div class="slider"><label for="sPitch">النبرة</label><input id="sPitch" type="range" min="-6" max="6" step="1" value="0"><output id="vPitch">عادي</output></div>
+      <div class="slider"><label for="sRate">السرعة</label><input id="sRate" type="range" min="0.75" max="1.35" step="0.05" value="1"><output id="vRate">١٫٠</output></div>
+      <div class="slider"><label for="sBreath">التنفّس</label><input id="sBreath" type="range" min="0" max="1" step="0.05" value="0"><output id="vBreath">بدون</output></div>
     </div>
 
     <div id="st" class="status"></div>
@@ -1120,9 +1120,9 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         $('tabSys').onclick = function () { tab('sys'); };
         $('sysPlay').onclick = speakSys;
         $('sysStop').onclick = function () { speechSynthesis.cancel(); };
-        $('sPitch').oninput = function () { $('vPitch').textContent = (this.value > 0 ? '+' : '') + ar(this.value); };
-        $('sRate').oninput = function () { $('vRate').textContent = ar((+this.value).toFixed(2).replace('.', '٫')); };
-        $('sBreath').oninput = function () { $('vBreath').textContent = Math.round(this.value * 100) + '٪'; };
+        $('sPitch').oninput = function () { $('vPitch').textContent = (+this.value === 0) ? 'عادي' : ar((this.value > 0 ? '+' : '') + this.value); };
+        $('sRate').oninput = function () { $('vRate').textContent = ar((+this.value).toFixed(1).replace('.', '٫')); };
+        $('sBreath').oninput = function () { $('vBreath').textContent = (+this.value === 0) ? 'بدون' : ar(Math.round(this.value * 100)) + '٪'; };
         $('clear').onclick = function () { $('txt').value = ''; $('txt').focus(); };
         $('sample').onclick = function () {
             $('txt').value = 'أهلاً يا جمال. النهاردة هنتكلم عن حاجة بسيطة: الصوت اللي بيطلع من تليفونك، من غير نت ومن غير فلوس.';
