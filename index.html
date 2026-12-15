@@ -1531,12 +1531,20 @@ if (typeof module !== 'undefined') module.exports = VOICE;
                     push();
                 });
             }
+            function hasBox(buf, type) {
+                var sig = [type.charCodeAt(0), type.charCodeAt(1), type.charCodeAt(2), type.charCodeAt(3)];
+                for (var i = 0; i + 4 <= buf.length && i < 4096; i++) if (buf[i] === sig[0] && buf[i+1] === sig[1] && buf[i+2] === sig[2] && buf[i+3] === sig[3]) return true;
+                for (var j = Math.max(0, buf.length - 8192); j + 4 <= buf.length; j++) if (buf[j] === sig[0] && buf[j+1] === sig[1] && buf[j+2] === sig[2] && buf[j+3] === sig[3]) return true;
+                return false;
+            }
             function finish() {
                 if (!vs.length || !avcC) { exportWebm(); return; }
                 var out = MP4MUX.mux({
                     video: { timescale: 90000, dur: 90000 / FPS, width: W, height: H, avcC: avcC, samples: vs },
                     audio: (as.length && asc) ? { timescale: buf.sampleRate, dur: 1024, channels: 1, rate: buf.sampleRate, asc: asc, samples: as } : null
                 });
+                /* never hand him a file that only looks like a video */
+                if (out.length < 20000 || !hasBox(out, 'ftyp') || !hasBox(out, 'moov')) { exportWebm(); return; }
                 var blob = new Blob([out], { type: 'video/mp4' });
                 var name = 'sawti-story-' + Date.now().toString(36).slice(-4) + '.mp4';
                 var url = URL.createObjectURL(blob), a = document.createElement('a');
