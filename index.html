@@ -27,6 +27,9 @@ select{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;f
 .tab.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .mini{padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:14px;color:var(--mut)}
+.castRow{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;align-items:center;margin:6px 0}
+.castRow b{font-size:14px;font-weight:600}
+.castRow select{padding:8px;font-size:14px}
 .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vcard{text-align:right;border:1px solid var(--line);background:#fcfcfa;border-radius:12px;padding:10px;font:inherit;color:var(--ink);display:block}
 .vcard b{display:block;font-size:15px}
@@ -78,6 +81,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
 <main>
   <div class="tabs">
     <button id="tabOwn" class="tab on" type="button">صوتي</button>
+    <button id="tabStory" class="tab" type="button">حكاية</button>
     <button id="tabRec" class="tab" type="button">سجّل صوتك</button>
     <button id="tabSys" class="tab" type="button">صوت الموبايل</button>
   </div>
@@ -117,6 +121,37 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
       <h2>المكتبة</h2>
       <div id="lib"></div>
       <div id="libSize" class="len"></div>
+    </div>
+  </section>
+
+  <section id="paneStory" style="display:none">
+    <div class="card">
+      <h2>حكاية بأصوات</h2>
+      <p class="note" style="color:var(--mut);background:#f4f3ee">اكتب كل سطر باسم صاحبه، زي: «أحمد: إزيك يا سارة؟». السطر اللي من غير اسم بيكمّل بصوت اللي قبله.</p>
+      <textarea id="storyTxt" rows="7" placeholder="الراوي: في يوم من الأيام...">الراوي: في يوم من الأيام، كان فيه ولد اسمه أحمد.
+أحمد: إزيك يا سارة؟ عامل إيه؟
+سارة: تمام الحمد لله، وأنت؟
+أحمد: بخير. النهاردة الدرس سهل ولا صعب؟
+سارة: سهل، بس عايز مراجعة.</textarea>
+      <div class="row">
+        <button id="storyEx1" class="mini" type="button">حوار قصير</button>
+        <button id="storyEx2" class="mini" type="button">درس</button>
+      </div>
+      <div id="storyInfo" class="len"></div>
+    </div>
+
+    <div id="storyCast" class="card" style="display:none">
+      <h2>أصوات الشخصيات</h2>
+      <div id="castList"></div>
+    </div>
+
+    <div id="storyResult" class="card res" style="display:none">
+      <audio id="storyPlayer" controls preload="auto"></audio>
+      <div class="row">
+        <a id="storyDl" class="btn ghost" href="#" download><span class="ico" aria-hidden="true">⤓</span><span>نزّل الحكاية</span></a>
+        <button id="storySave" class="btn ghost" type="button">احفظ في المكتبة</button>
+      </div>
+      <div id="storyLen" class="len"></div>
     </div>
   </section>
 
@@ -1118,6 +1153,123 @@ if (typeof module !== 'undefined') module.exports = VOICE;
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
 
+
+    /* ---------- story: one script, a voice per speaker ---------- */
+    var story = { segs: [], cast: {}, busy: false };
+
+    function parseScript(txt) {
+        var out = [], last = 'الراوي';
+        String(txt || '').split(/\r?\n/).forEach(function (ln) {
+            var t = ln.trim();
+            if (!t) return;
+            var m = t.match(/^([^:：]{1,24})[:：]\s*(.+)$/);
+            if (m) { last = m[1].trim(); out.push({ who: last, text: m[2].trim() }); }
+            else out.push({ who: last, text: t });
+        });
+        return out;
+    }
+
+    function castOrder() {
+        var names = [];
+        story.segs.forEach(function (s) { if (names.indexOf(s.who) < 0) names.push(s.who); });
+        return names;
+    }
+
+    function paintCast() {
+        var names = castOrder(), box = $('castList');
+        names.forEach(function (n, i) {
+            if (!story.cast[n]) story.cast[n] = VOICES[(i + 2) % VOICES.length].id;
+        });
+        box.innerHTML = '';
+        names.forEach(function (n) {
+            var row = document.createElement('div');
+            row.className = 'castRow';
+            var lab = document.createElement('b'); lab.textContent = n;
+            var sel = document.createElement('select');
+            VOICES.forEach(function (v) {
+                var o = document.createElement('option');
+                o.value = v.id; o.textContent = v.name + ' — ' + v.note;
+                if (story.cast[n] === v.id) o.selected = true;
+                sel.appendChild(o);
+            });
+            sel.onchange = function () { story.cast[n] = sel.value; };
+            row.appendChild(lab); row.appendChild(sel);
+            box.appendChild(row);
+        });
+        $('storyCast').style.display = names.length ? 'block' : 'none';
+        $('storyInfo').textContent = names.length ? (names.length + ' شخصية · ' + story.segs.length + ' سطر') : 'اكتب سطر باسم صاحبه الأول';
+    }
+
+    function refreshStory() {
+        story.segs = parseScript($('storyTxt').value);
+        paintCast();
+    }
+
+    function presetOf(id) {
+        var v = VOICES.filter(function (x) { return x.id === id; })[0] || VOICES[0];
+        return {
+            midi: v.midi + (+$('sPitch').value || 0),
+            rate: Math.max(0.6, v.rate * (+$('sRate').value || 1)),
+            size: v.size, expr: v.expr,
+            breath: Math.max(0, v.breath + (+$('sBreath').value || 0)),
+            seed: 5
+        };
+    }
+
+    function renderStory() {
+        if (story.busy) return;
+        refreshStory();
+        if (!story.segs.length) { $('storyInfo').textContent = 'مفيش كلام في الحكاية'; return; }
+        story.busy = true; $('goStory').disabled = true;
+        var sr = 22050, bufs = [], i = 0, gapSame = Math.floor(sr * 0.22), gapNew = Math.floor(sr * 0.42);
+        $('storyInfo').textContent = 'بجهّز الحكاية… 0٪';
+        function step() {
+            if (i >= story.segs.length) { finish(); return; }
+            var seg = story.segs[i], pre = presetOf(story.cast[seg.who]);
+            try {
+                var r = VOICE.render(seg.text, pre, { sr: sr });
+                sr = r.sr;
+                if (r.pcm.length) {
+                    bufs.push(r.pcm);
+                    var nxt = story.segs[i + 1];
+                    bufs.push(new Float32Array(nxt && nxt.who === seg.who ? gapSame : gapNew));
+                }
+            } catch (e) { story.busy = false; $('goStory').disabled = false; $('storyInfo').textContent = 'حصلت مشكلة في سطر: ' + seg.text.slice(0, 20); return; }
+            i++;
+            $('storyInfo').textContent = 'بجهّز الحكاية… ' + Math.round(i / story.segs.length * 100) + '٪';
+            setTimeout(step, 12);
+        }
+        function finish() {
+            var total = 0; bufs.forEach(function (b) { total += b.length; });
+            var pcm = new Float32Array(total), off = 0;
+            bufs.forEach(function (b) { pcm.set(b, off); off += b.length; });
+            var bytes = VOICE.wavBytes(pcm, sr);
+            var blob = new Blob([bytes], { type: 'audio/wav' });
+            var url = URL.createObjectURL(blob);
+            story.blob = blob; story.ms = Math.round(pcm.length / sr * 1000);
+            $('storyPlayer').src = url;
+            $('storyResult').style.display = 'block';
+            $('storyDl').href = url;
+            $('storyDl').download = 'sawti-story-' + Date.now().toString(36).slice(-4) + '.wav';
+            $('storyLen').textContent = (story.ms / 1000).toFixed(1) + ' ثانية · ' + Math.round(bytes.length / 1024) + ' ك.ب · ' + castOrder().length + ' شخصية';
+            $('goStory').disabled = false; story.busy = false;
+            $('storyInfo').textContent = 'خلصت الحكاية';
+            try { $('storyPlayer').play(); } catch (e) { }
+            $('storyResult').scrollIntoView({ block: 'center' });
+        }
+        setTimeout(step, 20);
+    }
+
+    function saveStory() {
+        if (!story.blob) return;
+        var names = castOrder();
+        var item = { id: 's' + Date.now().toString(36), name: 'حكاية · ' + names.slice(0, 3).join(' و '), text: names.join(' / '), voice: 'حكاية', ms: story.ms, size: story.blob.size, date: Date.now(), blob: story.blob };
+        tx('readwrite').then(function (st) { return req(st.put(item)); }).then(function () {
+            $('storyLen').textContent = 'اتحفظت في المكتبة';
+            paintLib();
+        }).catch(function () { $('storyLen').textContent = 'مش قادر أحفظ — يمكن الذاكرة مليانة'; });
+    }
+
     /* ---------- recorder ---------- */
     var rec = { mr: null, chunks: [], stream: null, timer: null, buf: null, t0: 0, a: 0, b: 0, raf: 0 };
 
@@ -1334,11 +1486,14 @@ if (typeof module !== 'undefined') module.exports = VOICE;
 
     /* ---------- tabs ---------- */
     function tab(which) {
-        ['Own', 'Rec', 'Sys'].forEach(function (k) {
+        ['Own', 'Story', 'Rec', 'Sys'].forEach(function (k) {
             var on = which === k.toLowerCase();
             $('pane' + k).style.display = on ? 'block' : 'none';
             $('tab' + k).className = on ? 'tab on' : 'tab';
         });
+        $('go').style.display = which === 'own' ? 'block' : 'none';
+        $('goStory').style.display = which === 'story' ? 'block' : 'none';
+        if (which === 'story') refreshStory();
         if (which === 'sys') fillSys();
         if (which === 'rec') { var c = $('recWave'); c.width = Math.max(280, c.clientWidth * 2); c.height = 144; }
     }
@@ -1349,7 +1504,30 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         $('go').onclick = generate;
         $('save').onclick = saveClip;
         $('tabOwn').onclick = function () { tab('own'); };
+        $('tabStory').onclick = function () { tab('story'); };
         $('tabRec').onclick = function () { tab('rec'); };
+        $('goStory').onclick = renderStory;
+        $('storySave').onclick = saveStory;
+        $('storyTxt').oninput = function () { clearTimeout(window.__st); window.__st = setTimeout(refreshStory, 400); };
+        $('storyEx1').onclick = function () {
+            $('storyTxt').value = [
+                'الراوي: في يوم من الأيام، كان فيه ولد اسمه أحمد.',
+                'أحمد: إزيك يا سارة؟ عامل إيه؟',
+                'سارة: تمام الحمد لله، وأنت؟',
+                'أحمد: بخير. النهاردة الدرس سهل ولا صعب؟',
+                'سارة: سهل، بس عايز مراجعة.'
+            ].join('\n');
+            refreshStory();
+        };
+        $('storyEx2').onclick = function () {
+            $('storyTxt').value = [
+                'المعلّم: النهاردة هنشرح درس المياه.',
+                'المعلّم: المياه بتتبخر من البحر، وبعدين بتتكاثف في السحاب.',
+                'سارة: يا مستر، يعني المطر بيرجع للأرض؟',
+                'المعلّم: أيوه، وبيرجع للبحر تاني. وده اسمه دورة المياه.'
+            ].join('\n');
+            refreshStory();
+        };
         $('tabSys').onclick = function () { tab('sys'); };
         $('recStart').onclick = startRec;
         $('recStop').onclick = stopRec;
