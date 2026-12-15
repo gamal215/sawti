@@ -1126,7 +1126,8 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         for (var i = 0; i < list.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i];
         return '';
     }
-    function mmss(ms) { var t = Math.max(0, Math.round(ms / 1000)); return ar(Math.floor(t / 60)) + ':' + ar(('0' + (t % 60)).slice(-2)); }
+    /* the running clock stays in Latin digits: the Arabic-Indic zero is a dot, so ٠:٠٠ reads as dots */
+    function mmss(ms) { var t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
 
     function meter(st) {
         var AC = window.AudioContext || window.webkitAudioContext;
