@@ -44,6 +44,9 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
 .btn .ico{display:inline-block;font-size:17px;line-height:1;margin-inline-end:6px;flex:0 0 auto}
 .btn span:last-child{white-space:nowrap}
 .status{font-size:14px;color:var(--teal);padding:6px 4px;display:none}
+.opt{font-size:11px;font-weight:600;color:var(--teal);border:1px solid var(--line);border-radius:99px;padding:2px 8px;margin-inline-start:6px;vertical-align:middle}
+.lic{font-size:11.5px;color:var(--mut);margin:8px 0 0;line-height:1.7}
+#packBar{background:var(--teal);height:100%;width:0;transition:width .2s}
 .barwrap{height:6px;background:#e9e7e1;border-radius:99px;overflow:hidden;display:none;margin:2px 4px 8px}
 #bar{height:100%;width:0;background:var(--teal);transition:width .2s}
 .res audio{width:100%;margin-bottom:4px}
@@ -121,6 +124,19 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
       <h2>المكتبة</h2>
       <div id="lib"></div>
       <div id="libSize" class="len"></div>
+    </div>
+
+    <div class="card" id="packCard">
+      <h2>الصوت الطبيعي <span class="opt">اختياري</span></h2>
+      <p class="note" style="color:var(--mut)">صوت بشري حقيقي بيشتغل على تليفونك من غير نت بعد التحميل. الحزمة 77 ميجا، مرة واحدة، وأحسن تخلّيها على واي فاي.</p>
+      <button id="packBtn" class="btn ghost" type="button" style="width:100%">نزّل الحزمة (77 ميجا)</button>
+      <div id="packMsg" class="len"></div>
+      <div id="packProg" style="display:none">
+        <div class="barwrap" style="display:block"><div id="packBar"></div></div>
+        <div class="row"><button id="packCancel" class="mini" type="button">وقف</button></div>
+      </div>
+      <div id="packDone" style="display:none"><div class="len">الحزمة على الجهاز. هتلاقي «الطبيعي» في الشخصيات فوق.</div></div>
+      <p class="lic">الصوت من Phonon (Gradium) · رخصة CC BY-NC 4.0: استخدام غير تجاري بس.</p>
     </div>
   </section>
 
@@ -1119,6 +1135,220 @@ var VOICE = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = VOICE;
 </script>
+<script>/* الحزمة الصوتية الطبيعية — اختيارية، مش أساسية. © جمال أيمن */
+var SAWTIPACK = (function () {
+    'use strict';
+    var BASE = 'https://gamal215.github.io/sawti-voice-pack/';
+    var FILES = [
+        { n: 'model.q8.gguf', u: BASE + 'model.q8.gguf', size: 74553568 },
+        { n: 'tokenizer.json', u: BASE + 'tokenizer.json', size: 285221 },
+        { n: 'config.json', u: BASE + 'config.json', size: 4241 },
+        { n: 'default-voice.safetensors', u: BASE + 'default-voice.safetensors', size: 256136 }
+    ];
+    var RT = './rt/index.js';
+    var CHUNK = 2 * 1024 * 1024;
+    var CACHE = 'sawti-pack-v1';
+    var TOTAL = 0, HAVE = 0, tts = null, ready = false, busy = false, ctrl = null, tried = false;
+    FILES.forEach(function (f) { TOTAL += f.size; });
+
+    function mb(b) { return Math.round(b / 1048576); }
+    function nchunks(f) { return Math.ceil(f.size / CHUNK); }
+    function span(f, i) { var a = i * CHUNK; return [a, Math.min(f.size, a + CHUNK) - 1]; }
+    function clen(f, i) { var s = span(f, i); return s[1] - s[0] + 1; }
+    function key(f, i) { return './__pack/' + f.n + '/' + i; }
+    function abs(k) { return new URL(k, location.href).href; }
+
+    function scan(c) {
+        return c.keys().then(function (reqs) {
+            var set = {}, bytes = 0, missing = [];
+            reqs.forEach(function (r) { set[r.url] = 1; });
+            FILES.forEach(function (f) {
+                var n = nchunks(f);
+                for (var i = 0; i < n; i++) {
+                    if (set[abs(key(f, i))]) bytes += clen(f, i);
+                    else missing.push({ f: f, i: i });
+                }
+            });
+            return { bytes: bytes, missing: missing };
+        });
+    }
+
+    function download(onProg) {
+        if (busy) return Promise.reject(new Error('busy'));
+        busy = true; ctrl = new AbortController();
+        var sig = ctrl.signal;
+        return caches.open(CACHE).then(function (c) {
+            return scan(c).then(function (st) {
+                HAVE = st.bytes; onProg(HAVE);
+                var k = 0;
+                function next() {
+                    if (sig.aborted) return Promise.reject(new Error('stop'));
+                    if (k >= st.missing.length) return Promise.resolve();
+                    var m = st.missing[k++], sp = span(m.f, m.i), want = clen(m.f, m.i);
+                    return fetch(m.f.u, { headers: { Range: 'bytes=' + sp[0] + '-' + sp[1] }, signal: sig })
+                        .then(function (r) {
+                            if (r.status === 200) {
+                                return r.arrayBuffer().then(function (b) { return new Uint8Array(b).slice(sp[0], sp[0] + want); });
+                            }
+                            if (!r.ok && r.status !== 206) throw new Error('http ' + r.status);
+                            var part = new Uint8Array(want), got = 0, rd = r.body.getReader();
+                            function pull() {
+                                return rd.read().then(function (s2) {
+                                    if (s2.done) return part;
+                                    var n = Math.min(s2.value.length, want - got);
+                                    part.set(s2.value.subarray(0, n), got);
+                                    got += n;
+                                    onProg(HAVE + got);
+                                    if (got >= want) { try { rd.cancel(); } catch (e) { } return part; }
+                                    return pull();
+                                });
+                            }
+                            return pull();
+                        })
+                        .then(function (part) {
+                            if (part.byteLength !== want) throw new Error('short');
+                            return c.put(new Request(key(m.f, m.i)), new Response(part, { headers: { 'content-type': 'application/octet-stream' } }))
+                                .then(function () { HAVE += want; onProg(HAVE); return next(); });
+                        });
+                }
+                return next();
+            });
+        }).then(function () { busy = false; return HAVE; }, function (e) { busy = false; throw e; });
+    }
+
+    function assemble() {
+        return caches.open(CACHE).then(function (c) {
+            return Promise.all(FILES.map(function (f) {
+                var n = nchunks(f), ps = [];
+                for (var i = 0; i < n; i++) ps.push(c.match(key(f, i)).then(function (r) { return r ? r.blob() : null; }));
+                return Promise.all(ps).then(function (bs) {
+                    for (var j = 0; j < bs.length; j++) if (!bs[j]) throw new Error('missing');
+                    return URL.createObjectURL(new Blob(bs));
+                }).then(function (u) { return [f.n, u]; });
+            })).then(function (pairs) {
+                var o = {};
+                pairs.forEach(function (p) { o[p[0]] = p[1]; });
+                return o;
+            });
+        });
+    }
+
+    function load(onStage) {
+        if (tts) return Promise.resolve(tts);
+        return assemble().then(function (u) {
+            if (onStage) onStage('بحمّل الصوت الطبيعي…', 0);
+            return import(RT).then(function (mod) {
+                return mod.PhononTTS.load({
+                    lang: 'ar', quant: 'q8', cache: false, threads: 1,
+                    model: {
+                        weights: { q8: u['model.q8.gguf'] },
+                        tokenizer: u['tokenizer.json'],
+                        config: u['config.json'],
+                        voices: { 'أساسي': u['default-voice.safetensors'] },
+                        defaultVoice: 'أساسي'
+                    },
+                    onProgress: function (p) {
+                        if (onStage && p.total) onStage('بحمّل الصوت الطبيعي…', Math.round(p.loaded / p.total * 100));
+                    }
+                });
+            });
+        }).then(function (t) { tts = t; ready = true; return t; });
+    }
+
+    function speak(text, onStage) {
+        return load(onStage).then(function (t) {
+            if (onStage) onStage('بطلّع الصوت الطبيعي…', 60);
+            return t.synth(text);
+        }).then(function (pcm) {
+            if (onStage) onStage('خلص', 100);
+            return { pcm: pcm, sr: tts.sampleRate };
+        });
+    }
+
+    /* ---------- الواجهة ---------- */
+    var el = {};
+    function say(msg, pct) {
+        if (el.msg) el.msg.textContent = msg || '';
+        if (el.bar && pct != null) el.bar.style.width = pct + '%';
+    }
+    function label(bytes) {
+        var left = TOTAL - bytes;
+        if (bytes <= 0) return 'نزّل الحزمة (77 ميجا)';
+        if (left <= 0) return 'الحزمة نزلت — بجهّزها';
+        return 'كمّل التحميل (فاضل ' + mb(left) + ' ميجا)';
+    }
+    function paint() {
+        if (!el.btn) return;
+        el.btn.disabled = false;
+        el.btn.textContent = ready ? 'الحزمة جاهزة' : label(HAVE);
+        el.btn.style.display = ready ? 'none' : 'block';
+        el.done.style.display = ready ? 'block' : 'none';
+    }
+    function onBytes(b) {
+        say('', Math.round(b / TOTAL * 100));
+        el.btn.textContent = 'بينزل… ' + mb(b) + ' من 77 ميجا';
+    }
+    function start() {
+        if (busy) return;
+        var conn = navigator.connection || {};
+        if (conn.saveData || conn.type === 'cellular') {
+            if (!confirm('انت مش على واي فاي. الحزمة 77 ميجا — تحمّلها دلوقتي؟')) return;
+        }
+        el.prog.style.display = 'block';
+        el.btn.disabled = true;
+        el.cancel.style.display = 'block';
+        say('بيبدأ…', 0);
+        download(onBytes).then(function () {
+            el.prog.style.display = 'none';
+            return activate();
+        }).catch(function (e) {
+            el.prog.style.display = 'none';
+            el.cancel.style.display = 'none';
+            el.btn.disabled = false;
+            if (e && e.message === 'stop') say('وقفت. اللي نزل محفوظ — تقدر تكمّل بعدين.', 0);
+            else say('النت قطع. اللي نزل محفوظ، وجرّب تاني لما يرجع.', 0);
+            paint();
+        });
+    }
+    function activate() {
+        say('بحمّل الصوت…', 95);
+        return load(function (m, p) { say(m, 95 + (p || 0) * 0.05); }).then(function () {
+            ready = true;
+            paint();
+            say('الحزمة جاهزة. هتلاقي «الطبيعي» في الشخصيات الصوتية.', 100);
+            if (window.__paintVoices) window.__paintVoices();
+        }).catch(function () {
+            paint();
+            say('نزلت، بس الجهاز ده مش قادر يشغّلها. صوتك العادي شغال زي ما هو.', 0);
+        });
+    }
+
+    function init() {
+        el.btn = document.getElementById('packBtn');
+        el.prog = document.getElementById('packProg');
+        el.bar = document.getElementById('packBar');
+        el.msg = document.getElementById('packMsg');
+        el.cancel = document.getElementById('packCancel');
+        el.done = document.getElementById('packDone');
+        if (!el.btn) return;
+        el.btn.onclick = start;
+        el.cancel.onclick = function () { if (ctrl) ctrl.abort(); };
+        if (!('caches' in window)) { el.btn.disabled = true; say('المتصفح ده مش بيسيبني أحفظ الحزمة.', 0); return; }
+        caches.open(CACHE).then(scan).then(function (st) {
+            HAVE = st.bytes;
+            paint();
+            if (st.bytes >= TOTAL && !tried) { tried = true; activate(); }
+        }).catch(function () { paint(); });
+    }
+
+    return {
+        init: init, speak: speak, total: TOTAL,
+        isReady: function () { return ready; },
+        hasAll: function () { return HAVE >= TOTAL; },
+        reset: function () { return caches.delete(CACHE).then(function () { HAVE = 0; paint(); }); }
+    };
+})();
+</script>
 <script>/* صوتي — واجهة الصفحة. كل الكود هنا أصلي. © جمال أيمن */
 (function () {
     'use strict';
@@ -1163,6 +1393,16 @@ if (typeof module !== 'undefined') module.exports = VOICE;
             };
             box.appendChild(b);
         });
+        if (window.SAWTIPACK && window.SAWTIPACK.isReady()) {
+            var nat = { id: 'natural', name: 'الطبيعي', note: 'صوت بشري — بيشتغل على تليفونك', midi: 47, rate: 1, size: 1, expr: 1, breath: 0 };
+            var nb = document.createElement('button');
+            nb.type = 'button';
+            nb.className = 'vcard' + (state.voice.id === 'natural' ? ' on' : '');
+            nb.setAttribute('aria-pressed', state.voice.id === 'natural' ? 'true' : 'false');
+            nb.innerHTML = '<b>الطبيعي</b><span>صوت بشري — بيشتغل على تليفونك</span>';
+            nb.onclick = function () { state.voice = nat; paintVoices(); status(''); };
+            box.appendChild(nb);
+        }
     }
 
     function status(msg, busy) {
@@ -1206,6 +1446,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         if (!txt) { status('اكتب حاجة الأول'); return; }
         var test = VOICE.tokenize(txt).filter(function (t) { return t.t === 'w'; });
         if (!test.length) { status('مفيش حروف عربي في النص'); return; }
+        if (state.voice.id === 'natural' && window.SAWTIPACK) { natural(txt); return; }
         state.busy = true; $('go').disabled = true;
         status('بجهّز الصوت…', 0);
         var pre = curPreset();
@@ -1243,6 +1484,33 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         setTimeout(step, 20);
     }
 
+
+    function natural(txt) {
+        state.busy = true; $('go').disabled = true;
+        status('بجهّز الصوت الطبيعي…', 0);
+        window.SAWTIPACK.speak(txt, function (m, p) { status(m, p); }).then(function (r) {
+            var bytes = VOICE.wavBytes(r.pcm, r.sr);
+            state.pcm = r.pcm; state.sr = r.sr; state.ms = Math.round(r.pcm.length / r.sr * 1000);
+            state.text = txt;
+            state.blob = new Blob([bytes], { type: 'audio/wav' });
+            var url = URL.createObjectURL(state.blob);
+            $('player').src = url; $('player').style.display = 'block';
+            $('result').style.display = 'block';
+            $('len').textContent = (state.ms / 1000).toFixed(1) + ' ثانية · ' + Math.round(bytes.length / 1024) + ' ك.ب';
+            $('dl').href = url;
+            $('dl').download = 'sawti-natural-' + Date.now().toString(36).slice(-4) + '.wav';
+            $('dl').setAttribute('download', $('dl').download);
+            $('go').disabled = false; state.busy = false;
+            status('خلص. الصوت ' + (state.ms / 1000).toFixed(1) + ' ثانية', 100);
+            setTimeout(function () { $('barWrap').style.display = 'none'; }, 700);
+            try { $('player').play(); } catch (e) { }
+        }).catch(function () {
+            state.busy = false; $('go').disabled = false;
+            var keep = state.voice; state.voice = VOICES[0];
+            generate(); state.voice = keep;
+            status('الصوت الطبيعي مش جاهز دلوقتي — طلّعت الصوت العادي.', 0);
+        });
+    }
     /* ---------- library (IndexedDB) ---------- */
     var DB = null;
     function db() {
@@ -1878,6 +2146,8 @@ if (typeof module !== 'undefined') module.exports = VOICE;
     /* ---------- boot ---------- */
     function boot() {
         paintVoices();
+        window.__paintVoices = paintVoices;
+        if (window.SAWTIPACK) { try { SAWTIPACK.init(); } catch (e) { } }
         $('go').onclick = generate;
         $('save').onclick = saveClip;
         $('tabOwn').onclick = function () { tab('own'); };
@@ -1931,7 +2201,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
     }
-    window.__sawti = { generate: generate, state: state, VOICE: VOICE, rec: rec, exportRec: exportRec, saveRec: saveRec, tab: tab };
+    window.__sawti = { pack: function () { return window.SAWTIPACK; }, generate: generate, state: state, VOICE: VOICE, rec: rec, exportRec: exportRec, saveRec: saveRec, tab: tab };
 })();
 </script>
 </body>

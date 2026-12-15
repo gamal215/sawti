@@ -1,5 +1,5 @@
 /* صوتي — offline shell. Fresh copy when there is network, last copy when there is not. */
-var CACHE = 'sawti-v3';
+var CACHE = 'sawti-v4';
 self.addEventListener('install', function (e) {
     e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', './index.html']); }).then(function () { return self.skipWaiting(); }));
 });
