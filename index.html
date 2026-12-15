@@ -23,7 +23,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px
 textarea:focus,select:focus,input:focus{outline:2px solid #bfe0da;outline-offset:1px}
 select{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fcfcfa}
 .tabs{display:flex;gap:8px;margin:12px 0 2px}
-.tab{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-weight:600;color:var(--mut)}
+.tab{flex:1;padding:10px 6px;border:1px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-size:15px;font-weight:600;color:var(--mut);white-space:nowrap}
 .tab.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .mini{padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:14px;color:var(--mut)}
@@ -82,8 +82,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
   <div class="tabs">
     <button id="tabOwn" class="tab on" type="button">صوتي</button>
     <button id="tabStory" class="tab" type="button">حكاية</button>
-    <button id="tabRec" class="tab" type="button">سجّل صوتك</button>
-    <button id="tabSys" class="tab" type="button">صوت الموبايل</button>
+    <button id="tabRec" class="tab" type="button">تسجيل</button>
+    <button id="tabSys" class="tab" type="button">الموبايل</button>
   </div>
 
   <section id="paneOwn">
