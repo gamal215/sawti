@@ -1400,7 +1400,7 @@ var SAWTIPACK = (function () {
             nb.type = 'button';
             nb.className = 'vcard' + (state.voice.id === 'natural' ? ' on' : '');
             nb.setAttribute('aria-pressed', state.voice.id === 'natural' ? 'true' : 'false');
-            nb.innerHTML = '<b>الطبيعي</b><span>صوت بشري — بيشتغل على تليفونك</span>';
+            nb.innerHTML = '<b>الطبيعي</b><span>صوت بشري · بيشتغل على تليفونك</span>';
             nb.onclick = function () { state.voice = nat; paintVoices(); status(''); };
             box.appendChild(nb);
         }
