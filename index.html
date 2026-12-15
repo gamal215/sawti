@@ -1343,6 +1343,7 @@ var SAWTIPACK = (function () {
 
     return {
         init: init, speak: speak, total: TOTAL,
+        _download: download, _assemble: assemble, _load: load, _scan: function () { return caches.open(CACHE).then(scan); },
         isReady: function () { return ready; },
         hasAll: function () { return HAVE >= TOTAL; },
         reset: function () { return caches.delete(CACHE).then(function () { HAVE = 0; paint(); }); }
