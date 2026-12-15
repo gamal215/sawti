@@ -1335,28 +1335,38 @@ if (typeof module !== 'undefined') module.exports = VOICE;
                     var url = URL.createObjectURL(blob), a = document.createElement('a');
                     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+                    finished = true;
                     $('storyLen').textContent = 'الفيديو نزل: ' + name + ' · ' + (blob.size / 1048576).toFixed(1) + ' م.ب · WebM';
                     story.vidBusy = false; $('storyVid').disabled = false;
                     try { ac.close(); } catch (e) { }
                 });
             };
-            var t0 = 0, raf = 0;
+            var t0 = 0, ticker = 0;
             function tick() {
-                raf = requestAnimationFrame(tick);
                 draw(t0 ? (ac.currentTime - t0) / buf.duration : 0);
             }
-            var stopped = false;
+            var stopped = false, finished = false;
             function stopIt() {
                 if (stopped) return;
                 stopped = true;
-                cancelAnimationFrame(raf);
+                clearInterval(ticker);
                 try { mr.stop(); } catch (e) { }
             }
+            function giveUp(msg) {
+                if (finished) return;
+                finished = true;
+                clearInterval(ticker);
+                story.vidBusy = false; $('storyVid').disabled = false;
+                $('storyLen').textContent = msg;
+            }
+            mr.onerror = function () { giveUp('حصلت مشكلة في تسجيل الفيديو'); };
+            setTimeout(function () { giveUp('الفيديو ماخلصش — جرّب تاني أو نزّل الصوت WAV'); }, Math.ceil((buf.duration + 12) * 1000));
             if (ac.state === 'suspended') ac.resume();
             mr.start(500);
             t0 = ac.currentTime;
             src.start();
             tick();
+            ticker = setInterval(tick, 66);
             src.onended = function () { setTimeout(stopIt, 300); };
             setTimeout(stopIt, Math.ceil((buf.duration + 0.8) * 1000));
         }).catch(function () {
