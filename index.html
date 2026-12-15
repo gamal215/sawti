@@ -150,6 +150,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
       <div class="row">
         <a id="storyDl" class="btn ghost" href="#" download><span class="ico" aria-hidden="true">⤓</span><span>نزّل الحكاية</span></a>
         <button id="storySave" class="btn ghost" type="button">احفظ في المكتبة</button>
+        <button id="storyVid" class="btn ghost" type="button"><span class="ico" aria-hidden="true">▶</span><span>نزّل فيديو</span></button>
       </div>
       <div id="storyLen" class="len"></div>
     </div>
@@ -1197,7 +1198,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
             box.appendChild(row);
         });
         $('storyCast').style.display = names.length ? 'block' : 'none';
-        $('storyInfo').textContent = names.length ? (names.length + ' شخصية · ' + story.segs.length + ' سطر') : 'اكتب سطر باسم صاحبه الأول';
+        $('storyInfo').textContent = names.length ? (names.length + ' شخصيات · ' + story.segs.length + ' سطور') : 'اكتب سطر باسم صاحبه الأول';
     }
 
     function refreshStory() {
@@ -1251,7 +1252,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
             $('storyResult').style.display = 'block';
             $('storyDl').href = url;
             $('storyDl').download = 'sawti-story-' + Date.now().toString(36).slice(-4) + '.wav';
-            $('storyLen').textContent = (story.ms / 1000).toFixed(1) + ' ثانية · ' + Math.round(bytes.length / 1024) + ' ك.ب · ' + castOrder().length + ' شخصية';
+            $('storyLen').textContent = (story.ms / 1000).toFixed(1) + ' ثانية · ' + Math.round(bytes.length / 1024) + ' ك.ب · ' + castOrder().length + ' شخصيات';
             $('goStory').disabled = false; story.busy = false;
             $('storyInfo').textContent = 'خلصت الحكاية';
             try { $('storyPlayer').play(); } catch (e) { }
@@ -1268,6 +1269,93 @@ if (typeof module !== 'undefined') module.exports = VOICE;
             $('storyLen').textContent = 'اتحفظت في المكتبة';
             paintLib();
         }).catch(function () { $('storyLen').textContent = 'مش قادر أحفظ — يمكن الذاكرة مليانة'; });
+    }
+
+
+    /* ---------- story as a video: still image + the same audio ---------- */
+    function pickVideoMime() {
+        var list = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=h264,aac', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
+        for (var i = 0; i < list.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i];
+        return '';
+    }
+    function containerOf(bytes) {
+        if (bytes.length > 12 && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) return 'mp4';
+        if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return 'webm';
+        return 'webm';
+    }
+    function exportVideo() {
+        if (!story.blob || story.vidBusy) return;
+        if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+            $('storyLen').textContent = 'المتصفح ده مش بيعمل فيديو — نزّل الصوت WAV';
+            return;
+        }
+        story.vidBusy = true;
+        $('storyVid').disabled = true;
+        $('storyLen').textContent = 'بجهّز الفيديو…';
+        var W = 720, H = 1280, cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        var g = cv.getContext('2d'), names = castOrder(), label = story.vidLabel || 'حكاية بأصوات';
+        function draw(prog) {
+            var grd = g.createLinearGradient(0, 0, 0, H);
+            grd.addColorStop(0, '#0f7d70'); grd.addColorStop(1, '#063a34');
+            g.fillStyle = grd; g.fillRect(0, 0, W, H);
+            g.textAlign = 'center'; g.direction = 'rtl';
+            g.fillStyle = 'rgba(255,255,255,.95)';
+            g.font = 'bold 62px system-ui, Tahoma, sans-serif';
+            g.fillText(label, W / 2, 230);
+            g.font = '38px system-ui, Tahoma, sans-serif';
+            g.fillStyle = 'rgba(255,255,255,.72)';
+            names.slice(0, 6).forEach(function (n, i) { g.fillText(n, W / 2, 360 + i * 62); });
+            g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(90, H - 190, W - 180, 12);
+            g.fillStyle = '#fff'; g.fillRect(90, H - 190, (W - 180) * Math.max(0, Math.min(1, prog)), 12);
+            g.font = '30px system-ui, Tahoma, sans-serif';
+            g.fillStyle = 'rgba(255,255,255,.55)';
+            g.fillText('© جمال أيمن ٢٠٢٦', W / 2, H - 90);
+        }
+        draw(0);
+        var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+        story.blob.arrayBuffer().then(function (ab) { return ac.decodeAudioData(ab); }).then(function (buf) {
+            var src = ac.createBufferSource(); src.buffer = buf;
+            var dest = ac.createMediaStreamDestination(); src.connect(dest);
+            var vtrack = cv.captureStream(30).getVideoTracks()[0];
+            var stream = new MediaStream([vtrack, dest.stream.getAudioTracks()[0]]);
+            var mime = pickVideoMime();
+            var opts = { videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 };
+            if (mime) opts.mimeType = mime;
+            var mr;
+            try { mr = new MediaRecorder(stream, opts); }
+            catch (e) { story.vidBusy = false; $('storyVid').disabled = false; $('storyLen').textContent = 'المتصفح رفض يعمل فيديو'; return; }
+            var chunks = [];
+            mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+            mr.onstop = function () {
+                var blob = new Blob(chunks, { type: (mr.mimeType || 'video/webm').split(';')[0] });
+                blob.arrayBuffer().then(function (b) {
+                    var ext = containerOf(new Uint8Array(b.slice(0, 16)));
+                    var name = 'sawti-story-' + Date.now().toString(36).slice(-4) + '.' + ext;
+                    var url = URL.createObjectURL(blob), a = document.createElement('a');
+                    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+                    $('storyLen').textContent = 'الفيديو نزل: ' + name + ' · ' + (blob.size / 1048576).toFixed(1) + ' م.ب';
+                    story.vidBusy = false; $('storyVid').disabled = false;
+                    try { ac.close(); } catch (e) { }
+                });
+            };
+            var t0 = 0, raf = 0;
+            function tick() {
+                raf = requestAnimationFrame(tick);
+                draw(t0 ? (ac.currentTime - t0) / buf.duration : 0);
+            }
+            mr.start(500);
+            t0 = ac.currentTime;
+            src.start();
+            tick();
+            src.onended = function () {
+                setTimeout(function () { cancelAnimationFrame(raf); mr.stop(); }, 350);
+            };
+        }).catch(function () {
+            story.vidBusy = false; $('storyVid').disabled = false;
+            $('storyLen').textContent = 'مش قادر أقرا الصوت عشان أعمل الفيديو';
+        });
     }
 
     /* ---------- recorder ---------- */
@@ -1508,6 +1596,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         $('tabRec').onclick = function () { tab('rec'); };
         $('goStory').onclick = renderStory;
         $('storySave').onclick = saveStory;
+        $('storyVid').onclick = exportVideo;
         $('storyTxt').oninput = function () { clearTimeout(window.__st); window.__st = setTimeout(refreshStory, 400); };
         $('storyEx1').onclick = function () {
             $('storyTxt').value = [
