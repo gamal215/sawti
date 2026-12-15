@@ -1928,6 +1928,9 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         paintLib();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+    }
     window.__sawti = { generate: generate, state: state, VOICE: VOICE, rec: rec, exportRec: exportRec, saveRec: saveRec, tab: tab };
 })();
 </script>
