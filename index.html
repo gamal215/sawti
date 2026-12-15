@@ -97,7 +97,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
     <div class="card">
       <h2>الضبط</h2>
       <div class="slider"><label for="sPitch">النبرة</label><input id="sPitch" type="range" min="-6" max="6" step="1" value="0"><output id="vPitch">عادي</output></div>
-      <div class="slider"><label for="sRate">السرعة</label><input id="sRate" type="range" min="0.75" max="1.35" step="0.05" value="1"><output id="vRate">١٫٠</output></div>
+      <div class="slider"><label for="sRate">السرعة</label><input id="sRate" type="range" min="0.75" max="1.35" step="0.05" value="1"><output id="vRate">1.0</output></div>
       <div class="slider"><label for="sBreath">التنفّس</label><input id="sBreath" type="range" min="0" max="1" step="0.05" value="0"><output id="vBreath">بدون</output></div>
     </div>
 
@@ -138,8 +138,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
     <div id="editBox" class="card" style="display:none">
       <h2>عدّل وصدّر</h2>
       <canvas id="editWave" class="wave tall"></canvas>
-      <div class="slider"><label for="trimA">من</label><input id="trimA" type="range" min="0" max="1000" value="0"><output id="tA">٠٫٠ ث</output></div>
-      <div class="slider"><label for="trimB">لحد</label><input id="trimB" type="range" min="0" max="1000" value="1000"><output id="tB">٠٫٠ ث</output></div>
+      <div class="slider"><label for="trimA">من</label><input id="trimA" type="range" min="0" max="1000" value="0"><output id="tA">0.0 ث</output></div>
+      <div class="slider"><label for="trimB">لحد</label><input id="trimB" type="range" min="0" max="1000" value="1000"><output id="tB">0.0 ث</output></div>
       <div class="row">
         <button id="recPlay" class="btn ghost" type="button">▶ اسمع المحدد</button>
         <button id="recWav" class="btn" type="button"><span class="ico" aria-hidden="true">⤓</span><span>صدّر WAV</span></button>
@@ -1034,7 +1034,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
                 sr = r.sr;
             } catch (e) { state.busy = false; $('go').disabled = false; status('حصلت مشكلة وأنا بجهّز الصوت'); return; }
             i++;
-            status('بجهّز الصوت… ' + ar(Math.round(i / parts.length * 100)) + '٪', Math.round(i / parts.length * 100));
+            status('بجهّز الصوت… ' + Math.round(i / parts.length * 100) + '٪', Math.round(i / parts.length * 100));
             setTimeout(step, 12);
         }
         function finish() {
@@ -1205,7 +1205,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
             $('editBox').style.display = 'block';
             $('trimA').value = 0; $('trimB').value = 1000;
             trimChanged();
-            $('recState').textContent = 'اتسجّل ' + ar(buf.duration.toFixed(1).replace('.', '٫')) + ' ثانية — حدّد الجزء اللي عايزه وصدّره';
+            $('recState').textContent = 'اتسجّل ' + buf.duration.toFixed(1) + ' ثانية — حدّد الجزء اللي عايزه وصدّره';
             drawEdit();
             $('editBox').scrollIntoView({ block: 'center' });
         }).catch(function () {
@@ -1242,9 +1242,9 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         var d = rec.buf.duration, a = +$('trimA').value / 1000, b = +$('trimB').value / 1000;
         if (b <= a + 0.02) { if (e && e.target && e.target.id === 'trimA') b = Math.min(1, a + 0.02); else a = Math.max(0, b - 0.02); }
         rec.a = a * d; rec.b = b * d;
-        $('tA').textContent = ar(rec.a.toFixed(1).replace('.', '٫')) + ' ث';
-        $('tB').textContent = ar(rec.b.toFixed(1).replace('.', '٫')) + ' ث';
-        $('recLen').textContent = 'المدة المختارة: ' + ar((rec.b - rec.a).toFixed(1).replace('.', '٫')) + ' ثانية · حجم تقريبي ' + ar(Math.round((rec.b - rec.a) * 44)) + ' ك.ب';
+        $('tA').textContent = rec.a.toFixed(1) + ' ث';
+        $('tB').textContent = rec.b.toFixed(1) + ' ث';
+        $('recLen').textContent = 'المدة المختارة: ' + (rec.b - rec.a).toFixed(1) + ' ثانية · حجم تقريبي ' + Math.round((rec.b - rec.a) * 44) + ' ك.ب';
         drawEdit();
     }
 
@@ -1361,9 +1361,9 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         $('editWave').width = 700; $('editWave').height = 192;
         $('sysPlay').onclick = speakSys;
         $('sysStop').onclick = function () { speechSynthesis.cancel(); };
-        $('sPitch').oninput = function () { $('vPitch').textContent = (+this.value === 0) ? 'عادي' : ar((this.value > 0 ? '+' : '') + this.value); };
-        $('sRate').oninput = function () { $('vRate').textContent = ar((+this.value).toFixed(1).replace('.', '٫')); };
-        $('sBreath').oninput = function () { $('vBreath').textContent = (+this.value === 0) ? 'بدون' : ar(Math.round(this.value * 100)) + '٪'; };
+        $('sPitch').oninput = function () { $('vPitch').textContent = (+this.value === 0) ? 'عادي' : ((this.value > 0 ? '+' : '') + this.value); };
+        $('sRate').oninput = function () { $('vRate').textContent = (+this.value).toFixed(1); };
+        $('sBreath').oninput = function () { $('vBreath').textContent = (+this.value === 0) ? 'بدون' : Math.round(this.value * 100) + '٪'; };
         $('clear').onclick = function () { $('txt').value = ''; $('txt').focus(); };
         $('sample').onclick = function () {
             $('txt').value = 'أهلاً يا جمال. النهاردة هنتكلم عن حاجة بسيطة: الصوت اللي بيطلع من تليفونك، من غير نت ومن غير فلوس.';
