@@ -1274,7 +1274,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
 
     /* ---------- story as a video: still image + the same audio ---------- */
     function pickVideoMime() {
-        var list = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=h264,aac', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
+        var list = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4'];
         for (var i = 0; i < list.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i];
         return '';
     }
@@ -1335,7 +1335,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
                     var url = URL.createObjectURL(blob), a = document.createElement('a');
                     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
-                    $('storyLen').textContent = 'الفيديو نزل: ' + name + ' · ' + (blob.size / 1048576).toFixed(1) + ' م.ب';
+                    $('storyLen').textContent = 'الفيديو نزل: ' + name + ' · ' + (blob.size / 1048576).toFixed(1) + ' م.ب · WebM';
                     story.vidBusy = false; $('storyVid').disabled = false;
                     try { ac.close(); } catch (e) { }
                 });
@@ -1345,13 +1345,20 @@ if (typeof module !== 'undefined') module.exports = VOICE;
                 raf = requestAnimationFrame(tick);
                 draw(t0 ? (ac.currentTime - t0) / buf.duration : 0);
             }
+            var stopped = false;
+            function stopIt() {
+                if (stopped) return;
+                stopped = true;
+                cancelAnimationFrame(raf);
+                try { mr.stop(); } catch (e) { }
+            }
+            if (ac.state === 'suspended') ac.resume();
             mr.start(500);
             t0 = ac.currentTime;
             src.start();
             tick();
-            src.onended = function () {
-                setTimeout(function () { cancelAnimationFrame(raf); mr.stop(); }, 350);
-            };
+            src.onended = function () { setTimeout(stopIt, 300); };
+            setTimeout(stopIt, Math.ceil((buf.duration + 0.8) * 1000));
         }).catch(function () {
             story.vidBusy = false; $('storyVid').disabled = false;
             $('storyLen').textContent = 'مش قادر أقرا الصوت عشان أعمل الفيديو';
