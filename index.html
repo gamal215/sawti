@@ -1187,6 +1187,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         clearInterval(rec.timer); stopMeter();
         $('recDot').className = 'dot';
         $('recHint').style.display = 'flex';
+        (function () { var c = $('recWave'), g = c.getContext('2d'); g.fillStyle = '#f2f1ec'; g.fillRect(0, 0, c.width, c.height); })();
         $('recStart').style.display = 'block';
         $('recStop').style.display = 'none';
         if (rec.stream) { rec.stream.getTracks().forEach(function (t) { t.stop(); }); rec.stream = null; }
@@ -1203,6 +1204,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
             rec.a = 0; rec.b = buf.duration;
             $('editBox').style.display = 'block';
             $('trimA').value = 0; $('trimB').value = 1000;
+            trimChanged();
             $('recState').textContent = 'اتسجّل ' + ar(buf.duration.toFixed(1).replace('.', '٫')) + ' ثانية — حدّد الجزء اللي عايزه وصدّره';
             drawEdit();
             $('editBox').scrollIntoView({ block: 'center' });
