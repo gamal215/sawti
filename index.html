@@ -31,7 +31,7 @@ select{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;f
 .vcard b{display:block;font-size:15px}
 .vcard span{display:block;font-size:12px;color:var(--mut);line-height:1.4;margin-top:2px}
 .vcard.on{border-color:var(--teal);background:#eaf5f3;box-shadow:inset 0 0 0 1px var(--teal)}
-.slider{display:grid;grid-template-columns:58px 1fr 54px;align-items:center;gap:8px;margin:8px 0}
+.slider{display:grid;grid-template-columns:52px 1fr 62px;align-items:center;gap:8px;margin:8px 0}
 .slider label{margin:0}
 .slider output{font-size:12.5px;white-space:nowrap;color:var(--teal);text-align:left;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--teal);height:28px}
@@ -42,6 +42,15 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
 #bar{height:100%;width:0;background:var(--teal);transition:width .2s}
 .res audio{width:100%;margin-bottom:4px}
 .len{font-size:12px;color:var(--mut);margin-top:8px}
+.wave{width:100%;height:72px;display:block;background:#f2f1ec;border-radius:10px}
+.wave.tall{height:96px}
+.recRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.rec{flex:1;padding:14px;border:0;border-radius:12px;background:#b4231f;color:#fff;font:inherit;font-weight:700;font-size:16px}
+.rec.stop{background:#333}
+.recTime{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;min-width:64px;text-align:left}
+.dot{display:inline-block;width:8px;height:8px;border-radius:99px;background:#ccc;margin-left:6px;vertical-align:middle}
+.dot.on{background:#d93025;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
 .note{font-size:13px;color:var(--amber);background:var(--amberbg);border-radius:10px;padding:9px 11px;margin:0 0 10px}
 .clip{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fcfcfa}
 .cTop{display:flex;justify-content:space-between;align-items:baseline}
@@ -64,6 +73,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
 <main>
   <div class="tabs">
     <button id="tabOwn" class="tab on" type="button">صوتي</button>
+    <button id="tabRec" class="tab" type="button">سجّل صوتك</button>
     <button id="tabSys" class="tab" type="button">صوت الموبايل</button>
   </div>
 
@@ -102,6 +112,32 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 6px}
       <h2>المكتبة</h2>
       <div id="lib"></div>
       <div id="libSize" class="len"></div>
+    </div>
+  </section>
+
+  <section id="paneRec" style="display:none">
+    <div class="card">
+      <h2>سجّل من الميك</h2>
+      <canvas id="recWave" class="wave"></canvas>
+      <div class="recRow">
+        <button id="recStart" class="rec" type="button">⏺ ابدأ التسجيل</button>
+        <button id="recStop" class="rec stop" type="button" style="display:none">■ وقف</button>
+        <div class="recTime"><span id="recDot" class="dot"></span><span id="recTimer">٠:٠٠</span></div>
+      </div>
+      <p id="recState" class="len">التسجيل بيتم على تليفونك، مفيش حاجة بتطلع على النت.</p>
+    </div>
+
+    <div id="editBox" class="card" style="display:none">
+      <h2>عدّل وصدّر</h2>
+      <canvas id="editWave" class="wave tall"></canvas>
+      <div class="slider"><label for="trimA">من</label><input id="trimA" type="range" min="0" max="1000" value="0"><output id="tA">٠٫٠ ث</output></div>
+      <div class="slider"><label for="trimB">لحد</label><input id="trimB" type="range" min="0" max="1000" value="1000"><output id="tB">٠٫٠ ث</output></div>
+      <div class="row">
+        <button id="recPlay" class="btn ghost" type="button">▶ اسمع المحدد</button>
+        <button id="recWav" class="btn" type="button">⤓ صدّر WAV</button>
+        <button id="recSave" class="btn ghost" type="button">احفظ في المكتبة</button>
+      </div>
+      <div id="recLen" class="len"></div>
     </div>
   </section>
 
@@ -900,10 +936,10 @@ if (typeof module !== 'undefined') module.exports = VOICE;
     var VOICES = [
         { id: 'teacher', name: 'المعلّم', note: 'واضح ومتزن، للشرح والدروس', midi: 47, rate: 0.95, size: 1.02, expr: 1.0, breath: 0.0 },
         { id: 'anchor', name: 'المذيع', note: 'صوت غليظ، إيقاع ثابت', midi: 43, rate: 0.88, size: 1.04, expr: 1.25, breath: 0.05 },
-        { id: 'story', name: 'الحكّاء', note: 'دافئ، بيحبّط في آخر الجملة', midi: 49, rate: 0.86, size: 1.03, expr: 1.6, breath: 0.1 },
+        { id: 'story', name: 'الحكّاء', note: 'دافئ، وبينزّل النغمة في آخر الجملة', midi: 49, rate: 0.86, size: 1.03, expr: 1.6, breath: 0.1 },
         { id: 'young', name: 'الشاب', note: 'سريع وحيوي', midi: 52, rate: 1.12, size: 0.96, expr: 1.2, breath: 0.05 },
         { id: 'girl', name: 'الطفلة', note: 'رفيع وطفولي', midi: 62, rate: 1.05, size: 0.87, expr: 1.5, breath: 0.1 },
-        { id: 'calm', name: 'الهادئ', note: 'هادي ومطمّن، بتنفّس واضح', midi: 46, rate: 0.9, size: 1.02, expr: 0.7, breath: 0.35 },
+        { id: 'calm', name: 'الهادئ', note: 'هادي ومطمّن، وبنَفَس واضح', midi: 46, rate: 0.9, size: 1.02, expr: 0.7, breath: 0.35 },
         { id: 'warm', name: 'الحماسي', note: 'علو ونزول في النغمة', midi: 51, rate: 1.18, size: 0.98, expr: 1.9, breath: 0.05 },
         { id: 'elder', name: 'الشيخ', note: 'بطيء وثقيل', midi: 41, rate: 0.8, size: 1.06, expr: 0.8, breath: 0.15 }
     ];
@@ -1073,6 +1109,188 @@ if (typeof module !== 'undefined') module.exports = VOICE;
     }
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
+
+    /* ---------- recorder ---------- */
+    var rec = { mr: null, chunks: [], stream: null, timer: null, buf: null, t0: 0, a: 0, b: 0, raf: 0 };
+
+    function pickMime() {
+        var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+        for (var i = 0; i < list.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i];
+        return '';
+    }
+    function mmss(ms) { var t = Math.max(0, Math.round(ms / 1000)); return ar(Math.floor(t / 60)) + ':' + ar(('0' + (t % 60)).slice(-2)); }
+
+    function meter(st) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        var ac = new AC(), src = ac.createMediaStreamSource(st), an = ac.createAnalyser();
+        an.fftSize = 512; src.connect(an);
+        var data = new Uint8Array(an.frequencyBinCount);
+        var cv = $('recWave'), g = cv.getContext('2d');
+        function draw() {
+            rec.raf = requestAnimationFrame(draw);
+            an.getByteTimeDomainData(data);
+            var w = cv.width, h = cv.height, mid = h / 2, step = Math.floor(data.length / 120);
+            g.fillStyle = '#f2f1ec'; g.fillRect(0, 0, w, h);
+            g.strokeStyle = '#0d6e63'; g.lineWidth = 2; g.beginPath();
+            for (var i = 0, x = 0; i < data.length; i += step, x++) {
+                var y = mid + (data[i] - 128) / 128 * (h * 0.45);
+                if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+            }
+            g.stroke();
+        }
+        draw();
+        rec.ac = ac;
+    }
+    function stopMeter() {
+        cancelAnimationFrame(rec.raf);
+        if (rec.ac && rec.ac.close) { try { rec.ac.close(); } catch (e) { } }
+        rec.ac = null;
+    }
+
+    function startRec() {
+        if (rec.mr && rec.mr.state === 'recording') return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('recState').textContent = 'المتصفح ده مش بيسمح بالتسجيل'; return; }
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (st) {
+            rec.stream = st;
+            var mime = pickMime();
+            rec.mr = new MediaRecorder(st, mime ? { mimeType: mime } : undefined);
+            rec.chunks = [];
+            rec.mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
+            rec.mr.onstop = finishRec;
+            rec.mr.start(250);
+            rec.t0 = Date.now();
+            $('recState').textContent = 'بسجّل… اتكلم عادي';
+            $('recDot').className = 'dot on';
+            $('recStart').style.display = 'none';
+            $('recStop').style.display = 'block';
+            rec.timer = setInterval(function () { $('recTimer').textContent = mmss(Date.now() - rec.t0); }, 250);
+            meter(st);
+        }).catch(function (err) {
+            $('recState').textContent = (err && err.name === 'NotAllowedError') ? 'لازم تسمح للمتصفح يستخدم الميكروفون' : 'مش قادر أفتح الميكروفون';
+        });
+    }
+
+    function stopRec() {
+        if (!rec.mr || rec.mr.state !== 'recording') return;
+        rec.mr.stop();
+        clearInterval(rec.timer); stopMeter();
+        $('recDot').className = 'dot';
+        $('recStart').style.display = 'block';
+        $('recStop').style.display = 'none';
+        if (rec.stream) { rec.stream.getTracks().forEach(function (t) { t.stop(); }); rec.stream = null; }
+        $('recState').textContent = 'بجهّز التسجيل…';
+    }
+
+    function finishRec() {
+        var blob = new Blob(rec.chunks, { type: (rec.mr && rec.mr.mimeType) || 'audio/webm' });
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var ac = new AC();
+        blob.arrayBuffer().then(function (ab) { return ac.decodeAudioData(ab); }).then(function (buf) {
+            try { ac.close(); } catch (e) { }
+            rec.buf = buf;
+            rec.a = 0; rec.b = buf.duration;
+            $('editBox').style.display = 'block';
+            $('trimA').value = 0; $('trimB').value = 1000;
+            $('recState').textContent = 'اتسجّل ' + ar(buf.duration.toFixed(1).replace('.', '٫')) + ' ثانية — حدّد الجزء اللي عايزه وصدّره';
+            drawEdit();
+            $('editBox').scrollIntoView({ block: 'center' });
+        }).catch(function () {
+            $('recState').textContent = 'مش قادر أقرا التسجيل — جرّب تسجّل تاني';
+        });
+    }
+
+    function peaksOf(buf, n) {
+        var ch = buf.getChannelData(0), step = Math.floor(ch.length / n), out = new Float32Array(n);
+        for (var i = 0; i < n; i++) {
+            var m = 0, s = i * step, e = Math.min(ch.length, s + step);
+            for (var j = s; j < e; j += 3) { var v = Math.abs(ch[j]); if (v > m) m = v; }
+            out[i] = m;
+        }
+        return out;
+    }
+    function drawEdit() {
+        var cv = $('editWave');
+        if (!rec.buf) return;
+        var g = cv.getContext('2d'), w = cv.width, h = cv.height, pk = peaksOf(rec.buf, Math.min(360, Math.max(120, Math.floor(w / 2))));
+        g.fillStyle = '#f2f1ec'; g.fillRect(0, 0, w, h);
+        var dur = rec.buf.duration, x0 = (rec.a / dur) * w, x1 = (rec.b / dur) * w;
+        g.fillStyle = '#d7ebe7'; g.fillRect(x0, 0, Math.max(1, x1 - x0), h);
+        g.fillStyle = '#0d6e63';
+        for (var i = 0; i < pk.length; i++) {
+            var x = i / pk.length * w, hh = Math.max(1, pk[i] * h * 0.9);
+            g.fillRect(x, (h - hh) / 2, Math.max(1, w / pk.length - 0.5), hh);
+        }
+        g.strokeStyle = '#0a5a51'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0, h); g.moveTo(x1, 0); g.lineTo(x1, h); g.stroke();
+    }
+    function trimChanged(e) {
+        if (!rec.buf) return;
+        var d = rec.buf.duration, a = +$('trimA').value / 1000, b = +$('trimB').value / 1000;
+        if (b <= a + 0.02) { if (e && e.target && e.target.id === 'trimA') b = Math.min(1, a + 0.02); else a = Math.max(0, b - 0.02); }
+        rec.a = a * d; rec.b = b * d;
+        $('tA').textContent = ar(rec.a.toFixed(1).replace('.', '٫')) + ' ث';
+        $('tB').textContent = ar(rec.b.toFixed(1).replace('.', '٫')) + ' ث';
+        $('recLen').textContent = 'المدة المختارة: ' + ar((rec.b - rec.a).toFixed(1).replace('.', '٫')) + ' ثانية · حجم تقريبي ' + ar(Math.round((rec.b - rec.a) * 44)) + ' ك.ب';
+        drawEdit();
+    }
+
+    function slicePcm() {
+        var buf = rec.buf, sr = buf.sampleRate;
+        var s0 = Math.floor(rec.a * sr), s1 = Math.min(buf.length, Math.floor(rec.b * sr));
+        var chs = buf.numberOfChannels, len = Math.max(0, s1 - s0), i, c;
+        var mono = new Float32Array(len);
+        for (c = 0; c < chs; c++) {
+            var d = buf.getChannelData(c);
+            for (i = 0; i < len; i++) mono[i] += d[s0 + i] / chs;
+        }
+        var target = 22050, ratio = sr / target, n = Math.max(1, Math.floor(len / ratio)), out = new Float32Array(n);
+        for (i = 0; i < n; i++) {
+            var x = i * ratio, i0 = Math.floor(x), f = x - i0;
+            var a = mono[Math.min(len - 1, i0)], b = mono[Math.min(len - 1, i0 + 1)];
+            out[i] = a + (b - a) * f;
+        }
+        return { pcm: out, sr: target };
+    }
+
+    function playSel() {
+        if (!rec.buf) return;
+        var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+        var src = ac.createBufferSource(); src.buffer = rec.buf; src.connect(ac.destination);
+        src.start(0, rec.a, Math.max(0.05, rec.b - rec.a));
+        setTimeout(function () { try { ac.close(); } catch (e) { } }, (rec.b - rec.a + 0.4) * 1000);
+    }
+
+    function exportRec() {
+        if (!rec.buf) return;
+        var s = slicePcm();
+        var blob = new Blob([VOICE.wavBytes(s.pcm, s.sr)], { type: 'audio/wav' });
+        var name = 'sawti-rec-' + new Date().toISOString().slice(5, 16).replace(/[-:T]/g, '') + '.wav';
+        if (navigator.canShare) {
+            try {
+                var f = new File([blob], name, { type: 'audio/wav' });
+                if (navigator.canShare({ files: [f] })) {
+                    navigator.share({ files: [f], title: name }).catch(function () { dlBlob(blob, name); });
+                    return;
+                }
+            } catch (e) { }
+        }
+        dlBlob(blob, name);
+    }
+    function dlBlob(blob, name) {
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+        $('recLen').textContent = 'اتنزّل: ' + name;
+    }
+    function saveRec() {
+        if (!rec.buf) return;
+        var s = slicePcm();
+        var blob = new Blob([VOICE.wavBytes(s.pcm, s.sr)], { type: 'audio/wav' });
+        var item = { id: 'r' + Date.now().toString(36), name: 'تسجيلي · ' + mmss(rec.a * 1000) + '–' + mmss(rec.b * 1000), text: 'تسجيل من الميك', voice: 'تسجيلي', ms: Math.round(s.pcm.length / s.sr * 1000), size: blob.size, date: Date.now(), blob: blob };
+        tx('readwrite').then(function (st) { return req(st.put(item)); }).then(function () { $('recLen').textContent = 'اتحفظ في المكتبة'; paintLib(); }).catch(function () { $('recLen').textContent = 'مش قادر أحفظ — يمكن الذاكرة مليانة'; });
+    }
+
     /* ---------- system voices ---------- */
     var sysList = [];
     function fillSys() {
@@ -1103,12 +1321,13 @@ if (typeof module !== 'undefined') module.exports = VOICE;
 
     /* ---------- tabs ---------- */
     function tab(which) {
-        var own = which === 'own';
-        $('paneOwn').style.display = own ? 'block' : 'none';
-        $('paneSys').style.display = own ? 'none' : 'block';
-        $('tabOwn').className = own ? 'tab on' : 'tab';
-        $('tabSys').className = own ? 'tab' : 'tab on';
-        if (!own) fillSys();
+        ['Own', 'Rec', 'Sys'].forEach(function (k) {
+            var on = which === k.toLowerCase();
+            $('pane' + k).style.display = on ? 'block' : 'none';
+            $('tab' + k).className = on ? 'tab on' : 'tab';
+        });
+        if (which === 'sys') fillSys();
+        if (which === 'rec') { var c = $('recWave'); c.width = Math.max(280, c.clientWidth * 2); c.height = 144; }
     }
 
     /* ---------- boot ---------- */
@@ -1117,7 +1336,16 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         $('go').onclick = generate;
         $('save').onclick = saveClip;
         $('tabOwn').onclick = function () { tab('own'); };
+        $('tabRec').onclick = function () { tab('rec'); };
         $('tabSys').onclick = function () { tab('sys'); };
+        $('recStart').onclick = startRec;
+        $('recStop').onclick = stopRec;
+        $('recPlay').onclick = playSel;
+        $('recWav').onclick = exportRec;
+        $('recSave').onclick = saveRec;
+        $('trimA').oninput = trimChanged;
+        $('trimB').oninput = trimChanged;
+        $('editWave').width = 700; $('editWave').height = 192;
         $('sysPlay').onclick = speakSys;
         $('sysStop').onclick = function () { speechSynthesis.cancel(); };
         $('sPitch').oninput = function () { $('vPitch').textContent = (+this.value === 0) ? 'عادي' : ar((this.value > 0 ? '+' : '') + this.value); };
@@ -1131,7 +1359,7 @@ if (typeof module !== 'undefined') module.exports = VOICE;
         paintLib();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-    window.__sawti = { generate: generate, state: state, VOICE: VOICE };
+    window.__sawti = { generate: generate, state: state, VOICE: VOICE, rec: rec, exportRec: exportRec, saveRec: saveRec, tab: tab };
 })();
 </script>
 </body>
