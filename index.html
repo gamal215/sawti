@@ -1315,7 +1315,7 @@ var SAWTIPACK = (function () {
         return load(function (m, p) { say(m, 95 + (p || 0) * 0.05); }).then(function () {
             ready = true;
             paint();
-            say('الحزمة جاهزة. هتلاقي «الطبيعي» في الشخصيات الصوتية.', 100);
+            say('', 100);
             if (window.__paintVoices) window.__paintVoices();
         }).catch(function () {
             paint();
@@ -1395,7 +1395,7 @@ var SAWTIPACK = (function () {
             box.appendChild(b);
         });
         if (window.SAWTIPACK && window.SAWTIPACK.isReady()) {
-            var nat = { id: 'natural', name: 'الطبيعي', note: 'صوت بشري — بيشتغل على تليفونك', midi: 47, rate: 1, size: 1, expr: 1, breath: 0 };
+            var nat = { id: 'natural', name: 'الطبيعي', note: 'صوت بشري · بيشتغل على تليفونك', midi: 47, rate: 1, size: 1, expr: 1, breath: 0 };
             var nb = document.createElement('button');
             nb.type = 'button';
             nb.className = 'vcard' + (state.voice.id === 'natural' ? ' on' : '');
